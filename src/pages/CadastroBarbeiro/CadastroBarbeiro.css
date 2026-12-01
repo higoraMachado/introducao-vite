@@ -401,7 +401,6 @@
   cursor: not-allowed;
 }
 
-<<<<<<< Updated upstream
 
 /* ==============================
    SELEÇÃO DE SERVIÇOS
@@ -591,13 +590,8 @@
   .cadastro-barbeiro-header {
     padding: 0 25px;
   }
-=======
-/* RESPONSIVIDADE */
->>>>>>> Stashed changes
 
-@media (max-width: 768px) {
   .cadastro-barbeiro-content {
-<<<<<<< Updated upstream
     padding-left: 25px;
     padding-right: 25px;
   }
@@ -741,9 +735,6 @@
 
   .cadastro-barbeiro-heading h2 {
     font-size: 23px;
-=======
-    padding: 20px 15px;
->>>>>>> Stashed changes
   }
 
   .cadastro-barbeiro-card {

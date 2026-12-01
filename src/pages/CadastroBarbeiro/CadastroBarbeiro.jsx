@@ -24,7 +24,6 @@ function CadastroBarbeiro() {
   const [servicos, setServicos] = useState([]);
   const [servicosSelecionados, setServicosSelecionados] = useState([]);
   const [carregandoServicos, setCarregandoServicos] = useState(true);
-  const [erroServicos, setErroServicos] = useState('');
   const [horarios, setHorarios] = useState([
     { dia: 'Segunda', nome: 'Segunda-feira', ativo: true, inicio: '08:00', fim: '18:00' },
     { dia: 'Terca', nome: 'Terça-feira', ativo: true, inicio: '08:00', fim: '18:00' },
@@ -38,10 +37,6 @@ function CadastroBarbeiro() {
   const [intervalo, setIntervalo] = useState(30);
 
 
-  // Serviços
-  const [servicos, setServicos] = useState([]);
-  const [servicosSelecionados, setServicosSelecionados] = useState([]);
-  const [carregandoServicos, setCarregandoServicos] = useState(true);
   const [cadastroIncompleto, setCadastroIncompleto] = useState(false);
 
   // Carrega os serviços existentes na API
@@ -160,69 +155,11 @@ function CadastroBarbeiro() {
     setErro('');
   }
 
-<<<<<<< Updated upstream
-
-  useEffect(() => {
-    async function carregarServicos() {
-      try {
-        setCarregandoServicos(true);
-        setErroServicos('');
-
-        const token = localStorage.getItem('token');
-
-        const resposta = await fetch(
-          `${API_URL}/servicos`,
-          {
-            headers: {
-              Authorization: `Bearer ${token}`,
-            },
-          }
-        );
-
-        const resultado = await resposta.json();
-
-        if (!resposta.ok || resultado.sucesso === false) {
-          throw new Error('Erro ao carregar serviços.');
-        }
-
-        const lista = Array.isArray(resultado.dados)
-          ? resultado.dados
-          : [];
-
-        setServicos(
-          lista.filter(
-            (servico) =>
-              Number(servico.servico_ativo) === 1
-          )
-        );
-
-      } catch (error) {
-        console.error(error);
-        setErroServicos(
-          'Não foi possível carregar os serviços.'
-        );
-      } finally {
-        setCarregandoServicos(false);
-      }
-    }
-
-    carregarServicos();
-  }, []);
-
-
-  function converterFotoParaBase64(arquivo) {
-    return new Promise((resolve, reject) => {
-      if (!arquivo) {
-        resolve(null);
-        return;
-      }
-=======
   function removerFoto() {
     setFormulario(anterior => ({
       ...anterior,
       foto: null,
     }));
->>>>>>> Stashed changes
 
     setPreviewFoto('');
 
@@ -281,21 +218,6 @@ function CadastroBarbeiro() {
     return resultado;
   }
 
-<<<<<<< Updated upstream
-  function alternarServico(servicoId) {
-    const id = Number(servicoId);
-
-    setServicosSelecionados((anteriores) =>
-      anteriores.includes(id)
-        ? anteriores.filter((item) => item !== id)
-        : [...anteriores, id]
-    );
-  }
-  if (servicosSelecionados.length === 0) {
-    setErro('Selecione pelo menos um serviço.');
-    return;
-  }
-
   function alterarHorario(index, campo, valor) {
     setHorarios((anteriores) =>
       anteriores.map((horario, i) =>
@@ -308,8 +230,6 @@ function CadastroBarbeiro() {
 
 
 
-=======
->>>>>>> Stashed changes
   async function cadastrarBarbeiro(event) {
     event.preventDefault();
 
@@ -447,13 +367,9 @@ function CadastroBarbeiro() {
         token
       );
 
-<<<<<<< Updated upstream
-      // 4. Vincula os serviços selecionados ao barbeiro
-=======
       barbeiroCriado = true;
 
       // 4. Vincula os serviços selecionados
->>>>>>> Stashed changes
       for (const servicoId of servicosSelecionados) {
         await enviarRequisicao(
           '/barbeiros_servicos',
@@ -463,13 +379,13 @@ function CadastroBarbeiro() {
           },
           token
         );
-<<<<<<< Updated upstream
+        quantidadeVinculada++;
       }
 
       // Cadastra os horários de trabalho do barbeiro
       for (const horario of horariosAtivos) {
         await enviarRequisicao(
-          '/horarios_disponiveis',
+          '/horarios-disponiveis',
           {
             usuario_id: usuarioId,
 
@@ -491,22 +407,11 @@ function CadastroBarbeiro() {
 
       setMensagem(
         'Barbeiro cadastrado com sucesso! Serviços e horários configurados.'
-=======
-
-        quantidadeVinculada++;
-      }
-
-      setMensagem(
-        `Barbeiro cadastrado com sucesso! ${quantidadeVinculada} serviço(s) vinculado(s).`
->>>>>>> Stashed changes
       );
 
       setFormulario({ ...formularioInicial });
       setServicosSelecionados([]);
       setPreviewFoto('');
-<<<<<<< Updated upstream
-      setServicosSelecionados([]);
-=======
 
       const campoFoto = document.getElementById('foto');
 
@@ -514,7 +419,6 @@ function CadastroBarbeiro() {
         campoFoto.value = '';
       }
 
->>>>>>> Stashed changes
     } catch (error) {
       console.error('Erro ao cadastrar barbeiro:', error);
 
@@ -523,7 +427,7 @@ function CadastroBarbeiro() {
 
         if (barbeiroCriado) {
           setErro(
-            `O barbeiro ID ${usuarioCriadoId} foi cadastrado, mas somente ${quantidadeVinculada} serviço(s) foram vinculados. ${error.message}. Não cadastre novamente o mesmo usuário.`
+            `O barbeiro ID ${usuarioCriadoId} foi cadastrado, com ${quantidadeVinculada} serviço(s) vinculado(s), mas a configuração de serviços ou horários não foi concluída. ${error.message}. Não cadastre novamente o mesmo usuário.`
           );
         } else {
           setErro(
@@ -700,62 +604,6 @@ function CadastroBarbeiro() {
                 />
               </div>
 
-<<<<<<< Updated upstream
-              {/* SERVIÇOS DO BARBEIRO */}
-              <div className="form-group form-full">
-
-                <label>Serviços realizados *</label>
-
-                <p className="servicos-descricao">
-                  Selecione os serviços que este barbeiro realiza.
-                </p>
-
-                {carregandoServicos ? (
-                  <p>Carregando serviços...</p>
-                ) : erroServicos ? (
-                  <p role="alert">{erroServicos}</p>
-                ) : servicos.length === 0 ? (
-                  <p>Nenhum serviço ativo cadastrado.</p>
-                ) : (
-                  <div className="servicos-selecao">
-
-                    {servicos.map((servico) => {
-                      const id = Number(servico.servico_id);
-                      const selecionado =
-                        servicosSelecionados.includes(id);
-
-                      return (
-                        <label
-                          key={id}
-                          className={`servico-opcao ${selecionado ? 'selecionado' : ''
-                            }`}
-                        >
-                          <input
-                            type="checkbox"
-                            checked={selecionado}
-                            onChange={() => alternarServico(id)}
-                            disabled={carregando}
-                          />
-
-                          <div className="servico-informacoes">
-                            <strong>
-                              {servico.servico_nome}
-                            </strong>
-
-                            <span>
-                              {Number(
-                                servico.servico_preco
-                              ).toLocaleString('pt-BR', {
-                                style: 'currency',
-                                currency: 'BRL',
-                              })}
-                            </span>
-                          </div>
-
-                        </label>
-                      );
-                    })}
-=======
               {/* SERVIÇOS VINCULADOS */}
 
               <div className="cadastro-servicos">
@@ -852,15 +700,10 @@ function CadastroBarbeiro() {
 
                       </label>
                     ))}
->>>>>>> Stashed changes
 
                   </div>
                 )}
 
-<<<<<<< Updated upstream
-                <small className="servicos-contador">
-                  {servicosSelecionados.length} serviço(s) selecionado(s)
-                </small>
 
               </div>
 
@@ -891,7 +734,7 @@ function CadastroBarbeiro() {
                         <input
                           type="checkbox"
                           checked={horario.ativo}
-                          disabled={carregando}
+                          disabled={carregando || cadastroIncompleto}
                           onChange={(e) =>
                             alterarHorario(
                               index,
@@ -908,7 +751,7 @@ function CadastroBarbeiro() {
                         type="time"
                         aria-label={`Entrada ${horario.nome}`}
                         value={horario.inicio}
-                        disabled={!horario.ativo || carregando}
+                        disabled={!horario.ativo || carregando || cadastroIncompleto}
                         onChange={(e) =>
                           alterarHorario(
                             index,
@@ -922,7 +765,7 @@ function CadastroBarbeiro() {
                         type="time"
                         aria-label={`Saída ${horario.nome}`}
                         value={horario.fim}
-                        disabled={!horario.ativo || carregando}
+                        disabled={!horario.ativo || carregando || cadastroIncompleto}
                         onChange={(e) =>
                           alterarHorario(
                             index,
@@ -942,7 +785,7 @@ function CadastroBarbeiro() {
 
                   <select
                     value={intervalo}
-                    disabled={carregando}
+                    disabled={carregando || cadastroIncompleto}
                     onChange={(e) =>
                       setIntervalo(Number(e.target.value))
                     }
@@ -970,10 +813,6 @@ function CadastroBarbeiro() {
 
 
 
-=======
-              </div>
-
->>>>>>> Stashed changes
               {/* FOTO */}
 
               <div className="cadastro-foto">
@@ -1035,7 +874,7 @@ function CadastroBarbeiro() {
                 type="button"
                 className="btn-cancelar"
                 onClick={voltar}
-                disabled={carregando}
+                disabled={carregando || cadastroIncompleto}
               >
                 Voltar
               </button>
