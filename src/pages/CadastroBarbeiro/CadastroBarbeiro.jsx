@@ -1,3 +1,4 @@
+
 import { useEffect, useState } from 'react';
 import './CadastroBarbeiro.css';
 import logoHope from '../../assets/logo_login.png';
@@ -37,6 +38,54 @@ function CadastroBarbeiro() {
   const [intervalo, setIntervalo] = useState(30);
 
 
+  // Serviços
+  const [servicos, setServicos] = useState([]);
+  const [servicosSelecionados, setServicosSelecionados] = useState([]);
+  const [carregandoServicos, setCarregandoServicos] = useState(true);
+  const [cadastroIncompleto, setCadastroIncompleto] = useState(false);
+
+  // Carrega os serviços existentes na API
+  useEffect(() => {
+    async function carregarServicos() {
+      try {
+        const token = localStorage.getItem('token');
+
+        const resposta = await fetch(`${API_URL}/servicos`, {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        });
+
+        const resultado = await resposta.json();
+
+        if (!resposta.ok || resultado.sucesso === false) {
+          throw new Error(
+            resultado.message || 'Erro ao carregar serviços.'
+          );
+        }
+
+        const lista = resultado.dados;
+
+        if (!Array.isArray(lista)) {
+          throw new Error('A API retornou uma lista de serviços inválida.');
+        }
+
+        const ativos = lista.filter(
+          servico => Number(servico.servico_ativo) === 1
+        );
+
+        setServicos(ativos);
+
+      } catch (error) {
+        setErro(error.message);
+      } finally {
+        setCarregandoServicos(false);
+      }
+    }
+
+    carregarServicos();
+  }, []);
+
   useEffect(() => {
     return () => {
       if (previewFoto) {
@@ -48,13 +97,34 @@ function CadastroBarbeiro() {
   function alterarFormulario(event) {
     const { name, value } = event.target;
 
-    setFormulario((anterior) => ({
+    setFormulario(anterior => ({
       ...anterior,
       [name]: value,
     }));
 
     setErro('');
     setMensagem('');
+  }
+
+  // Seleciona ou remove um serviço
+  function selecionarServico(id) {
+    setServicosSelecionados(anterior =>
+      anterior.includes(id)
+        ? anterior.filter(item => item !== id)
+        : [...anterior, id]
+    );
+
+    setErro('');
+  }
+
+  function selecionarTodosServicos() {
+    setServicosSelecionados(
+      servicos.map(servico => servico.servico_id)
+    );
+  }
+
+  function limparServicos() {
+    setServicosSelecionados([]);
   }
 
   function alterarFoto(event) {
@@ -81,7 +151,7 @@ function CadastroBarbeiro() {
       return;
     }
 
-    setFormulario((anterior) => ({
+    setFormulario(anterior => ({
       ...anterior,
       foto: arquivo,
     }));
@@ -90,6 +160,7 @@ function CadastroBarbeiro() {
     setErro('');
   }
 
+<<<<<<< Updated upstream
 
   useEffect(() => {
     async function carregarServicos() {
@@ -145,18 +216,22 @@ function CadastroBarbeiro() {
         resolve(null);
         return;
       }
+=======
+  function removerFoto() {
+    setFormulario(anterior => ({
+      ...anterior,
+      foto: null,
+    }));
+>>>>>>> Stashed changes
 
-      const leitor = new FileReader();
+    setPreviewFoto('');
 
-      leitor.onload = () => resolve(leitor.result);
-      leitor.onerror = () => reject(
-        new Error('Não foi possível ler a foto selecionada.')
-      );
+    const campoFoto = document.getElementById('foto');
 
-      leitor.readAsDataURL(arquivo);
-    });
+    if (campoFoto) {
+      campoFoto.value = '';
+    }
   }
-
 
   async function enviarRequisicao(rota, dados, token) {
     let resposta;
@@ -181,9 +256,7 @@ function CadastroBarbeiro() {
       });
 
     } catch {
-      throw new Error(
-        'Não foi possível conectar à API.'
-      );
+      throw new Error('Não foi possível conectar à API.');
     }
 
     let resultado;
@@ -208,6 +281,7 @@ function CadastroBarbeiro() {
     return resultado;
   }
 
+<<<<<<< Updated upstream
   function alternarServico(servicoId) {
     const id = Number(servicoId);
 
@@ -234,10 +308,12 @@ function CadastroBarbeiro() {
 
 
 
+=======
+>>>>>>> Stashed changes
   async function cadastrarBarbeiro(event) {
     event.preventDefault();
 
-    if (carregando) return;
+    if (carregando || cadastroIncompleto) return;
 
     setErro('');
     setMensagem('');
@@ -264,9 +340,17 @@ function CadastroBarbeiro() {
       return;
     }
 
+    if (servicosSelecionados.length === 0) {
+      setErro('Selecione pelo menos um serviço para o barbeiro.');
+      return;
+    }
+
     const telefoneLimpo = telefone.replace(/\D/g, '');
 
-    if (telefoneLimpo.length < 10 || telefoneLimpo.length > 11) {
+    if (
+      telefoneLimpo.length < 10 ||
+      telefoneLimpo.length > 11
+    ) {
       setErro('Informe um telefone válido com 10 ou 11 dígitos.');
       return;
     }
@@ -312,9 +396,11 @@ function CadastroBarbeiro() {
     setCarregando(true);
 
     let usuarioCriadoId = null;
+    let barbeiroCriado = false;
+    let quantidadeVinculada = 0;
 
     try {
-      // 1. Cria o usuário no banco de dados
+      // 1. Cria o usuário
       const respostaUsuario = await enviarRequisicao(
         '/usuarios',
         {
@@ -331,13 +417,14 @@ function CadastroBarbeiro() {
       const usuarioId = respostaUsuario.dados?.usuario_id;
 
       if (!usuarioId) {
+        setCadastroIncompleto(true);
+
         throw new Error(
-          'O usuário foi enviado, mas a API não retornou seu ID. Verifique o cadastro antes de tentar novamente.'
+          'A API não retornou o ID do usuário. Verifique o cadastro antes de tentar novamente.'
         );
       }
 
       usuarioCriadoId = usuarioId;
-
 
       // 2. Prepara os dados do barbeiro
       const formData = new FormData();
@@ -349,19 +436,24 @@ function CadastroBarbeiro() {
         especialidade.trim()
       );
 
-      // Envia a foto como arquivo
       if (foto) {
         formData.append('foto', foto);
       }
 
-      // 3. Vincula o usuário à tabela barbeiros
+      // 3. Cadastra o barbeiro
       await enviarRequisicao(
         '/barbeiros',
         formData,
         token
       );
 
+<<<<<<< Updated upstream
       // 4. Vincula os serviços selecionados ao barbeiro
+=======
+      barbeiroCriado = true;
+
+      // 4. Vincula os serviços selecionados
+>>>>>>> Stashed changes
       for (const servicoId of servicosSelecionados) {
         await enviarRequisicao(
           '/barbeiros_servicos',
@@ -371,6 +463,7 @@ function CadastroBarbeiro() {
           },
           token
         );
+<<<<<<< Updated upstream
       }
 
       // Cadastra os horários de trabalho do barbeiro
@@ -398,21 +491,49 @@ function CadastroBarbeiro() {
 
       setMensagem(
         'Barbeiro cadastrado com sucesso! Serviços e horários configurados.'
+=======
+
+        quantidadeVinculada++;
+      }
+
+      setMensagem(
+        `Barbeiro cadastrado com sucesso! ${quantidadeVinculada} serviço(s) vinculado(s).`
+>>>>>>> Stashed changes
       );
 
       setFormulario({ ...formularioInicial });
-      setPreviewFoto('');
       setServicosSelecionados([]);
+      setPreviewFoto('');
+<<<<<<< Updated upstream
+      setServicosSelecionados([]);
+=======
+
+      const campoFoto = document.getElementById('foto');
+
+      if (campoFoto) {
+        campoFoto.value = '';
+      }
+
+>>>>>>> Stashed changes
     } catch (error) {
       console.error('Erro ao cadastrar barbeiro:', error);
 
       if (usuarioCriadoId) {
-        setErro(
-          `O usuário ID ${usuarioCriadoId} foi criado, mas não foi possível concluir o cadastro como barbeiro: ${error.message}. Não tente cadastrar o mesmo e-mail novamente.`
-        );
+        setCadastroIncompleto(true);
+
+        if (barbeiroCriado) {
+          setErro(
+            `O barbeiro ID ${usuarioCriadoId} foi cadastrado, mas somente ${quantidadeVinculada} serviço(s) foram vinculados. ${error.message}. Não cadastre novamente o mesmo usuário.`
+          );
+        } else {
+          setErro(
+            `O usuário ID ${usuarioCriadoId} foi criado, mas o cadastro do barbeiro não foi concluído: ${error.message}.`
+          );
+        }
       } else {
         setErro(error.message);
       }
+
     } finally {
       setCarregando(false);
     }
@@ -425,7 +546,6 @@ function CadastroBarbeiro() {
   return (
     <main className="cadastro-barbeiro-page">
 
-      {/* HEADER */}
       <header className="cadastro-barbeiro-header">
 
         <div className="cadastro-barbeiro-logo">
@@ -437,40 +557,27 @@ function CadastroBarbeiro() {
           <p>Gerenciamento de barbeiros</p>
         </div>
 
-        <div className="cadastro-barbeiro-user">
-          <div className="user-avatar">B</div>
-
-          <div className="user-info">
-            <strong>Bruno</strong>
-            <span>Minha conta</span>
-          </div>
-        </div>
-
       </header>
 
-      {/* CONTEÚDO */}
       <section className="cadastro-barbeiro-content">
 
-        {/* TÍTULO */}
         <div className="cadastro-barbeiro-heading">
           <div>
             <span className="heading-label">
-              ÁREA DO BARBEIRO
+              ÁREA ADMINISTRATIVA
             </span>
 
             <h2>Cadastrar barbeiro</h2>
 
             <p>
-              Preencha os dados abaixo para cadastrar
-              um novo barbeiro.
+              Preencha os dados e selecione os serviços
+              realizados pelo profissional.
             </p>
           </div>
         </div>
 
-        {/* CARD */}
         <section className="cadastro-barbeiro-card">
 
-          {/* CABEÇALHO DO CARD */}
           <div className="card-header">
             <div>
               <span className="card-label">
@@ -481,40 +588,18 @@ function CadastroBarbeiro() {
             </div>
           </div>
 
-          {/* MENSAGENS */}
           {erro && (
-            <div
-              role="alert"
-              style={{
-                padding: '14px',
-                marginBottom: '18px',
-                borderRadius: '8px',
-                backgroundColor: '#fee2e2',
-                color: '#991b1b',
-                fontWeight: '500',
-              }}
-            >
+            <div className="cadastro-alerta erro" role="alert">
               {erro}
             </div>
           )}
 
           {mensagem && (
-            <div
-              role="status"
-              style={{
-                padding: '14px',
-                marginBottom: '18px',
-                borderRadius: '8px',
-                backgroundColor: '#dcfce7',
-                color: '#166534',
-                fontWeight: '500',
-              }}
-            >
+            <div className="cadastro-alerta sucesso" role="status">
               {mensagem}
             </div>
           )}
 
-          {/* FORMULÁRIO */}
           <form
             className="cadastro-barbeiro-form"
             onSubmit={cadastrarBarbeiro}
@@ -522,7 +607,6 @@ function CadastroBarbeiro() {
 
             <div className="form-grid">
 
-              {/* NOME */}
               <div className="form-group">
                 <label htmlFor="nome">Nome *</label>
 
@@ -533,12 +617,11 @@ function CadastroBarbeiro() {
                   placeholder="Digite o nome do barbeiro"
                   value={formulario.nome}
                   onChange={alterarFormulario}
-                  disabled={carregando}
+                  disabled={carregando || cadastroIncompleto}
                   required
                 />
               </div>
 
-              {/* E-MAIL */}
               <div className="form-group">
                 <label htmlFor="email">E-mail *</label>
 
@@ -549,12 +632,11 @@ function CadastroBarbeiro() {
                   placeholder="Digite o e-mail"
                   value={formulario.email}
                   onChange={alterarFormulario}
-                  disabled={carregando}
+                  disabled={carregando || cadastroIncompleto}
                   required
                 />
               </div>
 
-              {/* SENHA */}
               <div className="form-group">
                 <label htmlFor="senha">Senha *</label>
 
@@ -565,13 +647,11 @@ function CadastroBarbeiro() {
                   placeholder="Digite uma senha"
                   value={formulario.senha}
                   onChange={alterarFormulario}
-                  disabled={carregando}
-                  minLength={6}
+                  disabled={carregando || cadastroIncompleto}
                   required
                 />
               </div>
 
-              {/* TELEFONE */}
               <div className="form-group">
                 <label htmlFor="telefone">Telefone *</label>
 
@@ -582,12 +662,11 @@ function CadastroBarbeiro() {
                   placeholder="(00) 00000-0000"
                   value={formulario.telefone}
                   onChange={alterarFormulario}
-                  disabled={carregando}
+                  disabled={carregando || cadastroIncompleto}
                   required
                 />
               </div>
 
-              {/* DATA DE NASCIMENTO */}
               <div className="form-group">
                 <label htmlFor="dataNascimento">
                   Data de nascimento *
@@ -599,12 +678,11 @@ function CadastroBarbeiro() {
                   name="dataNascimento"
                   value={formulario.dataNascimento}
                   onChange={alterarFormulario}
-                  disabled={carregando}
+                  disabled={carregando || cadastroIncompleto}
                   required
                 />
               </div>
 
-              {/* ESPECIALIDADE */}
               <div className="form-group">
                 <label htmlFor="especialidade">
                   Especialidade *
@@ -614,14 +692,15 @@ function CadastroBarbeiro() {
                   id="especialidade"
                   type="text"
                   name="especialidade"
-                  placeholder="Ex.: Corte, Barba, Degradê..."
+                  placeholder="Ex.: Cortes masculinos"
                   value={formulario.especialidade}
                   onChange={alterarFormulario}
-                  disabled={carregando}
+                  disabled={carregando || cadastroIncompleto}
                   required
                 />
               </div>
 
+<<<<<<< Updated upstream
               {/* SERVIÇOS DO BARBEIRO */}
               <div className="form-group form-full">
 
@@ -676,10 +755,109 @@ function CadastroBarbeiro() {
                         </label>
                       );
                     })}
+=======
+              {/* SERVIÇOS VINCULADOS */}
+
+              <div className="cadastro-servicos">
+
+                <div className="cadastro-servicos-header">
+                  <div>
+                    <h3>Serviços realizados *</h3>
+
+                    <p>
+                      Selecione os serviços que este
+                      barbeiro poderá realizar.
+                    </p>
+                  </div>
+
+                  <span className="contador-servicos">
+                    {servicosSelecionados.length} selecionado(s)
+                  </span>
+                </div>
+
+                <div className="cadastro-servicos-acoes">
+
+                  <button
+                    type="button"
+                    onClick={selecionarTodosServicos}
+                    disabled={
+                      carregando ||
+                      carregandoServicos ||
+                      cadastroIncompleto
+                    }
+                  >
+                    Selecionar todos
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={limparServicos}
+                    disabled={carregando || cadastroIncompleto}
+                  >
+                    Limpar seleção
+                  </button>
+
+                </div>
+
+                {carregandoServicos ? (
+                  <p>Carregando serviços...</p>
+                ) : servicos.length === 0 ? (
+                  <p>Nenhum serviço ativo disponível.</p>
+                ) : (
+                  <div className="cadastro-servicos-grid">
+
+                    {servicos.map(servico => (
+                      <label
+                        key={servico.servico_id}
+                        className={`cadastro-servico-item ${
+                          servicosSelecionados.includes(
+                            servico.servico_id
+                          )
+                            ? 'selecionado'
+                            : ''
+                        }`}
+                      >
+
+                        <input
+                          type="checkbox"
+                          checked={servicosSelecionados.includes(
+                            servico.servico_id
+                          )}
+                          onChange={() =>
+                            selecionarServico(servico.servico_id)
+                          }
+                          disabled={carregando || cadastroIncompleto}
+                        />
+
+                        <div className="cadastro-servico-info">
+
+                          <strong>
+                            {servico.servico_nome}
+                          </strong>
+
+                          <span>
+                            {Number(
+                              servico.servico_preco
+                            ).toLocaleString('pt-BR', {
+                              style: 'currency',
+                              currency: 'BRL',
+                            })}
+                          </span>
+
+                          <small>
+                            Duração: {servico.servico_duracao}
+                          </small>
+
+                        </div>
+
+                      </label>
+                    ))}
+>>>>>>> Stashed changes
 
                   </div>
                 )}
 
+<<<<<<< Updated upstream
                 <small className="servicos-contador">
                   {servicosSelecionados.length} serviço(s) selecionado(s)
                 </small>
@@ -792,57 +970,65 @@ function CadastroBarbeiro() {
 
 
 
+=======
+              </div>
+
+>>>>>>> Stashed changes
               {/* FOTO */}
-              <div className="form-group form-full">
-                <label htmlFor="foto">Foto</label>
 
-                <div className="foto-container">
+              <div className="cadastro-foto">
 
-                  <div className="foto-preview">
+                <label htmlFor="foto">
+                  Foto do barbeiro
+                </label>
+
+                <div className="cadastro-foto-area">
+
+                  <div className="cadastro-foto-preview">
+
                     {previewFoto ? (
                       <img
                         src={previewFoto}
-                        alt="Prévia do barbeiro"
+                        alt="Foto do barbeiro"
                       />
                     ) : (
-                      <span>
-                        {formulario.nome
-                          ? formulario.nome.charAt(0).toUpperCase()
-                          : 'F'}
-                      </span>
+                      <span>Sem foto</span>
                     )}
+
                   </div>
 
-                  <div className="foto-upload">
-
-                    <label
-                      htmlFor="foto"
-                      className="btn-escolher-foto"
-                    >
-                      Escolher foto
-                    </label>
+                  <div className="cadastro-foto-acoes">
 
                     <input
                       id="foto"
                       type="file"
                       accept="image/jpeg,image/png,image/webp"
                       onChange={alterarFoto}
-                      disabled={carregando}
+                      disabled={carregando || cadastroIncompleto}
                     />
 
                     <small>
-                      Selecione uma imagem para o perfil
-                      do barbeiro (máximo de 2 MB).
+                      JPG, PNG ou WEBP. Máximo de 2 MB.
                     </small>
+
+                    {previewFoto && (
+                      <button
+                        type="button"
+                        onClick={removerFoto}
+                        disabled={carregando || cadastroIncompleto}
+                      >
+                        Remover foto
+                      </button>
+                    )}
 
                   </div>
 
                 </div>
+
               </div>
 
             </div>
 
-            {/* RODAPÉ */}
             <div className="form-footer">
 
               <button
@@ -851,13 +1037,18 @@ function CadastroBarbeiro() {
                 onClick={voltar}
                 disabled={carregando}
               >
-                Cancelar
+                Voltar
               </button>
 
               <button
                 type="submit"
                 className="btn-cadastrar"
-                disabled={carregando}
+                disabled={
+                  carregando ||
+                  carregandoServicos ||
+                  cadastroIncompleto ||
+                  servicos.length === 0
+                }
               >
                 {carregando
                   ? 'Cadastrando...'
@@ -869,7 +1060,9 @@ function CadastroBarbeiro() {
           </form>
 
         </section>
+
       </section>
+
     </main>
   );
 }

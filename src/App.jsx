@@ -17,6 +17,8 @@ import Agendamento from "./pages/agendamento";
 // Barbeiro
 import DashboardBarbeiro from "./pages/dashboardBarbeiro/dashboardBarbeiro";
 import MeusAgendamentos from "./pages/meusAgendamentos/meusAgendamentos";
+import ServicosBarbeiro from "./pages/ServicosBarbeiro/ServicosBarbeiro";
+import HorariosBarbeiro from "./pages/HorariosBarbeiros/HorariosBarbeiros";
 
 // Administrador
 import DashboardAdministrador from "./pages/dashboardAdministrador/dashboardAdministrador";
@@ -37,13 +39,20 @@ import Despesas from "./pages/Despesas/Despesas";
 function App() {
   return (
     <Routes>
+
       {/* =========================================
           ROTAS PÚBLICAS
       ========================================= */}
 
-      <Route path="/" element={<Landing />} />
+      <Route
+        path="/"
+        element={<Landing />}
+      />
 
-      <Route path="/login" element={<Login />} />
+      <Route
+        path="/login"
+        element={<Login />}
+      />
 
       <Route
         path="/recuperacaoSenha"
@@ -120,6 +129,28 @@ function App() {
         }
       />
 
+      {/* GERENCIAMENTO DOS PRÓPRIOS SERVIÇOS */}
+
+      <Route
+        path="/meusServicos"
+        element={
+          <ProtectedRoute tiposPermitidos={[2]}>
+            <ServicosBarbeiro />
+          </ProtectedRoute>
+        }
+      />
+
+      {/* GERENCIAMENTO DOS PRÓPRIOS HORÁRIOS */}
+
+      <Route
+        path="/meusHorarios"
+        element={
+          <ProtectedRoute tiposPermitidos={[2]}>
+            <HorariosBarbeiro />
+          </ProtectedRoute>
+        }
+      />
+
       {/* =========================================
           ADMINISTRADOR - TIPO 1
       ========================================= */}
@@ -151,20 +182,13 @@ function App() {
         }
       />
 
+      {/* GERENCIAMENTO DE CLIENTES */}
+
       <Route
         path="/GerenciamentoCliente"
         element={
           <ProtectedRoute tiposPermitidos={[1]}>
             <Clientes />
-          </ProtectedRoute>
-        }
-      />
-
-      <Route
-        path="/barbeiros"
-        element={
-          <ProtectedRoute tiposPermitidos={[1]}>
-            <GerenciamentoBarbeiros />
           </ProtectedRoute>
         }
       />
@@ -178,6 +202,17 @@ function App() {
         }
       />
 
+      {/* GERENCIAMENTO DE BARBEIROS */}
+
+      <Route
+        path="/barbeiros"
+        element={
+          <ProtectedRoute tiposPermitidos={[1]}>
+            <GerenciamentoBarbeiros />
+          </ProtectedRoute>
+        }
+      />
+
       <Route
         path="/CadastroBarbeiro"
         element={
@@ -186,6 +221,30 @@ function App() {
           </ProtectedRoute>
         }
       />
+
+      {/* GERENCIAMENTO DOS SERVIÇOS DE UM BARBEIRO */}
+
+      <Route
+        path="/barbeiros/:id/servicos"
+        element={
+          <ProtectedRoute tiposPermitidos={[1]}>
+            <ServicosBarbeiro />
+          </ProtectedRoute>
+        }
+      />
+
+      {/* GERENCIAMENTO DOS HORÁRIOS DE UM BARBEIRO */}
+
+      <Route
+        path="/barbeiros/:id/horarios"
+        element={
+          <ProtectedRoute tiposPermitidos={[1]}>
+            <HorariosBarbeiro />
+          </ProtectedRoute>
+        }
+      />
+
+      {/* GERENCIAMENTO DE SERVIÇOS */}
 
       <Route
         path="/Servicos"
@@ -204,6 +263,8 @@ function App() {
           </ProtectedRoute>
         }
       />
+
+      {/* GERENCIAMENTO DE ESTOQUE */}
 
       <Route
         path="/Estoque"
@@ -232,6 +293,8 @@ function App() {
         }
       />
 
+      {/* GERENCIAMENTO FINANCEIRO */}
+
       <Route
         path="/ControleFinanceiro"
         element={
@@ -258,6 +321,7 @@ function App() {
           </ProtectedRoute>
         }
       />
+
     </Routes>
   );
 }

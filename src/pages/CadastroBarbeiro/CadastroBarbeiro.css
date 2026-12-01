@@ -1,373 +1,407 @@
-/* =========================================================
-   1. VARIÁVEIS & RESET
-========================================================= */
 
-:root {
-  /* Cores Principais */
-  --cor-preto: #111111;
-  --cor-preto-card: #171717;
-  --cor-branco: #ffffff;
-  --cor-fundo-pagina: #f3f3f3;
-  --cor-fundo-foto: #fafafa;
-  --cor-avatar-vazio: #e9e9e9;
-
-  /* Tons de Texto & Bordas */
-  --cor-texto-principal: #171717;
-  --cor-texto-campo: #222222;
-  --cor-label: #333333;
-  --cor-texto-secundario: #777777;
-  --cor-texto-suave: #999999;
-  --cor-borda-header: #292929;
-  --cor-borda-card: #e1e1e1;
-  --cor-borda-campo: #d6d6d6;
-  --cor-borda-divisor: #e5e5e5;
-
-  /* Tipografia, Sombras & Transições */
-  --fonte-principal: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  --transicao-padrao: 0.2s ease;
-  --sombra-card: 0 2px 8px rgba(0, 0, 0, 0.035);
+.cadastro-barbeiro-page {
+  min-height: 100vh;
+  background: #f5f5f5;
+  color: #222;
+  font-family: Arial, sans-serif;
 }
 
-* {
+.cadastro-barbeiro-page * {
   box-sizing: border-box;
 }
 
-/* =========================================================
-   2. LAYOUT BASE DA PÁGINA
-========================================================= */
-
-.cadastro-barbeiro-page {
-  width: 100%;
-  min-height: 100vh;
-  background: var(--cor-fundo-pagina);
-  color: var(--cor-texto-principal);
-  font-family: var(--fonte-principal);
-}
-
-.cadastro-barbeiro-content {
-  width: 100%;
-  max-width: 1450px;
-  margin: 0 auto;
-  padding: 36px 42px 60px;
-}
-
-/* =========================================================
-   3. HEADER & IDENTIFICAÇÃO DO USUÁRIO
-========================================================= */
+/* HEADER */
 
 .cadastro-barbeiro-header {
-  width: 100%;
-  min-height: 78px;
-  padding: 0 42px;
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  background: var(--cor-preto);
-  color: var(--cor-branco);
-  border-bottom: 1px solid var(--cor-borda-header);
-}
-
-.cadastro-barbeiro-logo {
-  width: 220px;
-  display: flex;
-  align-items: center;
+  gap: 20px;
+  padding: 20px 5%;
+  background: #191919;
+  color: #fff;
+  border-bottom: 3px solid #b89b65;
 }
 
 .cadastro-barbeiro-logo img {
-  display: block;
-  width: 145px;
-  max-height: 58px;
+  width: 70px;
+  height: 70px;
   object-fit: contain;
-  object-position: left center;
-}
-
-.cadastro-barbeiro-title {
-  text-align: center;
 }
 
 .cadastro-barbeiro-title h1 {
-  margin: 0;
-  font-size: 21px;
-  font-weight: 700;
+  margin: 0 0 6px;
+  font-size: 24px;
 }
 
 .cadastro-barbeiro-title p {
-  margin: 4px 0 0;
-  color: #a9a9a9;
-  font-size: 12px;
-}
-
-.cadastro-barbeiro-user {
-  min-width: 220px;
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  gap: 10px;
-}
-
-.user-avatar {
-  width: 38px;
-  height: 38px;
-  border-radius: 50%;
-  background: var(--cor-branco);
-  color: var(--cor-preto);
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  margin: 0;
+  color: #aaa;
   font-size: 14px;
-  font-weight: 700;
 }
 
-.user-info {
-  display: flex;
-  flex-direction: column;
-}
+/* CONTEÚDO */
 
-.user-info strong {
-  font-size: 13px;
+.cadastro-barbeiro-content {
+  max-width: 1150px;
+  margin: 0 auto;
+  padding: 35px 24px;
 }
-
-.user-info span {
-  margin-top: 2px;
-  color: var(--cor-texto-suave);
-  font-size: 11px;
-}
-
-/* =========================================================
-   4. CABEÇALHO INTERNO & ESTRUTURA DO CARD
-========================================================= */
 
 .cadastro-barbeiro-heading {
-  margin-bottom: 26px;
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 25px;
+  margin-bottom: 28px;
 }
 
-.heading-label {
-  display: block;
-  margin-bottom: 8px;
-  color: var(--cor-texto-secundario);
+.heading-label,
+.card-label {
+  color: #a88b57;
   font-size: 11px;
-  font-weight: 800;
-  letter-spacing: 2px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
 }
 
 .cadastro-barbeiro-heading h2 {
-  margin: 0;
   font-size: 30px;
-  font-weight: 750;
-  line-height: 1.15;
+  margin: 10px 0;
 }
 
 .cadastro-barbeiro-heading p {
-  margin: 8px 0 0;
-  color: var(--cor-texto-secundario);
+  color: #777;
   font-size: 14px;
 }
+
+/* CARD */
 
 .cadastro-barbeiro-card {
-  width: 100%;
-  overflow: hidden;
-  background: var(--cor-branco);
-  border: 1px solid var(--cor-borda-card);
-  border-radius: 12px;
-  box-shadow: var(--sombra-card);
+  background: #fff;
+  border: 1px solid #e6e6e6;
+  border-radius: 14px;
+  padding: 30px;
+  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.05);
 }
 
-.card-header {
-  min-height: 80px;
-  padding: 18px 22px;
-  display: flex;
-  align-items: center;
-  background: var(--cor-preto-card);
-  color: var(--cor-branco);
+.cadastro-barbeiro-card .card-header {
+  padding-bottom: 20px;
+  margin-bottom: 25px;
+  border-bottom: 1px solid #e8e8e8;
 }
 
-.card-label {
-  display: block;
-  color: var(--cor-texto-suave);
-  font-size: 10px;
-  font-weight: 800;
-  letter-spacing: 2px;
+.cadastro-barbeiro-card .card-header h3 {
+  margin: 8px 0 0;
+  font-size: 22px;
 }
 
-.card-header h3 {
-  margin: 5px 0 0;
-  font-size: 17px;
-  font-weight: 600;
-}
+/* FORMULÁRIO */
 
-/* =========================================================
-   5. FORMULÁRIO, UPLOAD DE FOTO & AÇÕES
-========================================================= */
-
-.cadastro-barbeiro-form {
-  padding: 28px 25px 0;
-}
-
-.form-grid {
+.cadastro-barbeiro-form .form-grid {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 22px 24px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px;
 }
 
-.form-group {
+.cadastro-barbeiro-form .form-group {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 9px;
 }
 
-.form-full {
+.cadastro-barbeiro-form .form-group label {
+  font-size: 14px;
+  font-weight: 600;
+  color: #333;
+}
+
+.cadastro-barbeiro-form .form-group input {
+  width: 100%;
+  height: 48px;
+  padding: 12px 14px;
+  border: 1px solid #dcdcdc;
+  border-radius: 8px;
+  background: #fff;
+  color: #222;
+  font-size: 14px;
+  transition: 0.2s;
+}
+
+.cadastro-barbeiro-form .form-group input:focus {
+  outline: none;
+  border-color: #b89b65;
+  box-shadow: 0 0 0 3px rgba(184, 155, 101, 0.12);
+}
+
+/* SERVIÇOS */
+
+.cadastro-servicos {
   grid-column: 1 / -1;
+  border-top: 1px solid #e5e5e5;
+  padding-top: 25px;
+  margin-top: 8px;
 }
 
-.form-group label {
-  color: var(--cor-label);
+.cadastro-servicos-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 15px;
+  flex-wrap: wrap;
+}
+
+.cadastro-servicos-header h3 {
+  margin: 0 0 8px;
+  font-size: 19px;
+  color: #222;
+}
+
+.cadastro-servicos-header p {
+  margin: 0;
+  font-size: 14px;
+  color: #777;
+}
+
+.contador-servicos {
+  background: #f7f0e4;
+  color: #927440;
+  padding: 8px 13px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.cadastro-servicos-acoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 20px 0;
+}
+
+.cadastro-servicos-acoes button {
+  background: #fff;
+  border: 1px solid #b89b65;
+  color: #927440;
+  padding: 9px 15px;
+  border-radius: 7px;
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 600;
+  transition: 0.2s;
+}
+
+.cadastro-servicos-acoes button:hover {
+  background: #f7f0e4;
+}
+
+.cadastro-servicos-grid {
+  display: grid;
+  grid-template-columns: repeat(
+    auto-fit,
+    minmax(200px, 1fr)
+  );
+  gap: 15px;
+}
+
+.cadastro-servico-item {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  padding: 18px;
+  min-height: 100px;
+  border: 1px solid #ddd;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: 0.2s;
+  background: #fff;
+}
+
+.cadastro-servico-item:hover {
+  border-color: #b89b65;
+  transform: translateY(-2px);
+}
+
+.cadastro-servico-item.selecionado {
+  border-color: #b89b65;
+  background: #faf5eb;
+}
+
+.cadastro-servico-item input[type="checkbox"] {
+  width: 19px;
+  height: 19px;
+  flex-shrink: 0;
+  accent-color: #b89b65;
+  cursor: pointer;
+}
+
+.cadastro-servico-info {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.cadastro-servico-info strong {
+  font-size: 15px;
+  color: #222;
+}
+
+.cadastro-servico-info span {
+  color: #927440;
   font-size: 14px;
   font-weight: 600;
 }
 
-.form-group input {
-  width: 100%;
-  height: 44px;
-  padding: 0 13px;
-  border: 1px solid var(--cor-borda-campo);
-  border-radius: 7px;
-  outline: none;
-  background: var(--cor-branco);
-  color: var(--cor-texto-campo);
-  font-family: inherit;
-  font-size: 14px;
-  transition: border-color var(--transicao-padrao), box-shadow var(--transicao-padrao);
+.cadastro-servico-info small {
+  font-size: 12px;
+  color: #888;
 }
 
-.form-group input:focus {
-  border-color: var(--cor-texto-secundario);
-  box-shadow: 0 0 0 2px rgba(0, 0, 0, 0.04);
+/* FOTO */
+
+.cadastro-foto {
+  grid-column: 1 / -1;
+  border-top: 1px solid #e5e5e5;
+  padding-top: 25px;
 }
 
-.form-group input::placeholder {
-  color: var(--cor-texto-suave);
+.cadastro-foto > label {
+  display: block;
+  font-size: 15px;
+  font-weight: 600;
+  margin-bottom: 15px;
 }
 
-/* Foto de Perfil */
-.foto-container {
-  min-height: 105px;
-  padding: 16px;
+.cadastro-foto-area {
   display: flex;
   align-items: center;
-  gap: 18px;
-  border: 1px solid #dedede;
-  border-radius: 8px;
-  background: var(--cor-fundo-foto);
+  gap: 22px;
+  padding: 20px;
+  background: #fafafa;
+  border: 1px dashed #d5d5d5;
+  border-radius: 10px;
 }
 
-.foto-preview {
+.cadastro-foto-preview {
+  width: 110px;
+  height: 110px;
   flex-shrink: 0;
-  width: 75px;
-  height: 75px;
-  overflow: hidden;
   border-radius: 50%;
-  background: var(--cor-avatar-vazio);
-  color: #555555;
+  background: #eaeaea;
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 25px;
-  font-weight: 600;
+  overflow: hidden;
 }
 
-.foto-preview img {
+.cadastro-foto-preview img {
   width: 100%;
   height: 100%;
   object-fit: cover;
 }
 
-.foto-upload {
+.cadastro-foto-preview span {
+  font-size: 12px;
+  color: #888;
+}
+
+.cadastro-foto-acoes {
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
-  gap: 7px;
+  gap: 12px;
+  min-width: 0;
 }
 
-.foto-upload input {
-  display: none;
+.cadastro-foto-acoes input {
+  max-width: 100%;
 }
 
-.btn-escolher-foto {
-  min-height: 38px;
-  padding: 0 15px;
-  display: flex;
-  align-items: center;
-  border: 1px solid #cfcfcf;
+.cadastro-foto-acoes input::file-selector-button {
+  background: #b89b65;
+  color: #fff;
+  padding: 10px 16px;
+  border: none;
   border-radius: 7px;
-  background: var(--cor-branco);
-  color: var(--cor-label);
-  font-size: 13px;
-  font-weight: 600;
+  margin-right: 10px;
   cursor: pointer;
-  transition: background var(--transicao-padrao);
 }
 
-.btn-escolher-foto:hover {
-  background: #eeeeee;
-}
-
-.foto-upload small {
-  color: #888888;
+.cadastro-foto-acoes small {
+  color: #888;
   font-size: 12px;
 }
 
-/* Rodapé e Botões */
-.form-footer {
-  margin-top: 30px;
-  padding: 20px 0;
-  border-top: 1px solid var(--cor-borda-divisor);
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  gap: 10px;
+.cadastro-foto-acoes button {
+  width: fit-content;
+  background: #fee2e2;
+  color: #991b1b;
+  border: none;
+  padding: 9px 15px;
+  border-radius: 6px;
+  cursor: pointer;
 }
 
-.btn-cancelar,
-.btn-cadastrar {
-  min-height: 42px;
-  padding: 0 19px;
-  border-radius: 7px;
-  font-family: inherit;
+/* MENSAGENS */
+
+.cadastro-alerta {
+  padding: 15px;
+  margin-bottom: 20px;
+  border-radius: 8px;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.cadastro-alerta.erro {
+  background: #fee2e2;
+  color: #991b1b;
+}
+
+.cadastro-alerta.sucesso {
+  background: #dcfce7;
+  color: #166534;
+}
+
+/* BOTÕES */
+
+.cadastro-barbeiro-form .form-footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 14px;
+  padding-top: 25px;
+  margin-top: 25px;
+  border-top: 1px solid #e5e5e5;
+}
+
+.cadastro-barbeiro-form .btn-cancelar,
+.cadastro-barbeiro-form .btn-cadastrar {
+  padding: 14px 24px;
+  border-radius: 8px;
   font-size: 14px;
   font-weight: 600;
   cursor: pointer;
-  transition: background var(--transicao-padrao), transform var(--transicao-padrao);
+  transition: 0.2s;
 }
 
-.btn-cancelar {
-  border: 1px solid #d3d3d3;
-  background: var(--cor-branco);
-  color: #444444;
+.cadastro-barbeiro-form .btn-cancelar {
+  background: #fff;
+  color: #555;
+  border: 1px solid #ddd;
 }
 
-.btn-cancelar:hover {
-  background: #f2f2f2;
+.cadastro-barbeiro-form .btn-cancelar:hover {
+  background: #eee;
 }
 
-.btn-cadastrar {
-  border: 1px solid var(--cor-preto);
-  background: var(--cor-preto);
-  color: var(--cor-branco);
+.cadastro-barbeiro-form .btn-cadastrar {
+  background: #b89b65;
+  color: #fff;
+  border: 1px solid #b89b65;
 }
 
-.btn-cadastrar:hover {
-  background: #303030;
-  transform: translateY(-1px);
+.cadastro-barbeiro-form .btn-cadastrar:hover {
+  background: #9c804c;
 }
 
-.btn-cadastrar:active {
-  transform: translateY(0);
+.cadastro-barbeiro-page button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
 }
 
+<<<<<<< Updated upstream
 
 /* ==============================
    SELEÇÃO DE SERVIÇOS
@@ -557,8 +591,13 @@
   .cadastro-barbeiro-header {
     padding: 0 25px;
   }
+=======
+/* RESPONSIVIDADE */
+>>>>>>> Stashed changes
 
+@media (max-width: 768px) {
   .cadastro-barbeiro-content {
+<<<<<<< Updated upstream
     padding-left: 25px;
     padding-right: 25px;
   }
@@ -702,26 +741,42 @@
 
   .cadastro-barbeiro-heading h2 {
     font-size: 23px;
+=======
+    padding: 20px 15px;
+>>>>>>> Stashed changes
   }
 
   .cadastro-barbeiro-card {
-    border-radius: 10px;
+    padding: 20px;
   }
 
-  .card-header {
-    padding: 17px;
+  .cadastro-barbeiro-form .form-grid {
+    grid-template-columns: 1fr;
   }
 
-  .cadastro-barbeiro-form {
-    padding: 20px 15px 0;
+  .cadastro-barbeiro-title h1 {
+    font-size: 19px;
   }
 
-  .form-group label,
-  .form-group input {
-    font-size: 13px;
+  .cadastro-barbeiro-heading h2 {
+    font-size: 24px;
   }
 
-  .form-footer {
-    padding-bottom: 17px;
+  .cadastro-barbeiro-logo img {
+    width: 50px;
+    height: 50px;
+  }
+
+  .cadastro-foto-area {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .cadastro-barbeiro-form .form-footer {
+    flex-direction: column-reverse;
+  }
+
+  .cadastro-barbeiro-form .form-footer button {
+    width: 100%;
   }
 }

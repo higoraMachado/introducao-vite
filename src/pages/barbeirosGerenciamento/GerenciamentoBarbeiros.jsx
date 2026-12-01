@@ -521,35 +521,59 @@ function GerenciamentoBarbeiros() {
 
                         <td>
                           <div className="acoes">
-                            <button
-                              type="button"
-                              className="acao-editar"
-                              onClick={() => abrirEdicao(barbeiro)}
-                              title="Editar barbeiro"
-                            >
-                              ✏
-                            </button>
 
-                            <button
-                              type="button"
-                              className="acao-inativar"
-                              onClick={() =>
-                                alterarStatusBarbeiro(barbeiro)
-                              }
-                              title={ativo ? "Inativar barbeiro" : "Reativar barbeiro"}
-                            >
-                              {ativo ? "🚫" : "↻"}
-                            </button>
+  <button
+    type="button"
+    className="btn-gerenciar-servicos"
+    title="Gerenciar serviços do barbeiro"
+    aria-label="Gerenciar serviços do barbeiro"
+    onClick={() =>
+      navigate(`/barbeiros/${barbeiro.usuario_id}/servicos`)
+    }
+  >
+    ✂ Serviços
+  </button>
 
-                            <button
-                              type="button"
-                              className="acao-excluir"
-                              onClick={() => excluirBarbeiro(barbeiro)}
-                              title="Excluir barbeiro"
-                            >
-                              🗑
-                            </button>
-                          </div>
+  <button
+    type="button"
+    className="btn-gerenciar-horarios"
+    title="Gerenciar horários do barbeiro"
+    aria-label="Gerenciar horários do barbeiro"
+    onClick={() =>
+      navigate(`/barbeiros/${barbeiro.usuario_id}/horarios`)
+    }
+  >
+    📅 Horários
+  </button>
+
+  <button
+    type="button"
+    className="acao-editar"
+    onClick={() => abrirEdicao(barbeiro)}
+    title="Editar barbeiro"
+  >
+    ✏
+  </button>
+
+  <button
+    type="button"
+    className="acao-inativar"
+    onClick={() => alterarStatusBarbeiro(barbeiro)}
+    title={ativo ? "Inativar barbeiro" : "Reativar barbeiro"}
+  >
+    {ativo ? "🚫" : "↻"}
+  </button>
+
+  <button
+    type="button"
+    className="acao-excluir"
+    onClick={() => excluirBarbeiro(barbeiro)}
+    title="Excluir barbeiro"
+  >
+    🗑
+  </button>
+
+</div>
                         </td>
                       </tr>
                     );

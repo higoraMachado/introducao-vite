@@ -547,38 +547,57 @@ function DashboardBarbeiro() {
           </div>
 
           <div className="dashboard-heading-actions">
-            <button
-              type="button"
-              className="btn-atualizar"
-              onClick={() => carregarDashboard(true)}
-              disabled={atualizando}
-            >
-              {atualizando ? 'Atualizando...' : 'Atualizar'}
-            </button>
 
-            <button
-              type="button"
-              className="btn-ver-agenda"
-              onClick={irParaAgenda}
-            >
-              Ver agenda
-            </button>
-<button
-  type="button"
-  className="btn-ver-agenda"
-  onClick={irParaMeusAgendamentos}
->
-  Meus agendamentos
-</button>
+  <button
+    type="button"
+    className="btn-atualizar"
+    onClick={() => carregarDashboard(true)}
+    disabled={atualizando}
+  >
+    {atualizando ? 'Atualizando...' : 'Atualizar'}
+  </button>
 
-<button
-  type="button"
-  className="btn-novo-agendamento"
-  onClick={irParaMeusAgendamentos}
->
-  + Novo agendamento
-</button>
-          </div>
+  <button
+    type="button"
+    className="btn-ver-agenda"
+    onClick={irParaAgenda}
+  >
+    Ver agenda
+  </button>
+
+  <button
+    type="button"
+    className="btn-ver-agenda"
+    onClick={irParaMeusAgendamentos}
+  >
+    Meus agendamentos
+  </button>
+
+  <button
+    type="button"
+    className="btn-ver-agenda"
+    onClick={() => navigate('/meusServicos')}
+  >
+    Meus serviços
+  </button>
+
+  <button
+    type="button"
+    className="btn-ver-agenda"
+    onClick={() => navigate('/meusHorarios')}
+  >
+    Meus horários
+  </button>
+
+  <button
+    type="button"
+    className="btn-novo-agendamento"
+    onClick={irParaMeusAgendamentos}
+  >
+    + Novo agendamento
+  </button>
+
+</div>
         </div>
 
         <section className="dashboard-stats">

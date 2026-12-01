@@ -1103,3 +1103,85 @@
     padding: 20px;
   }
 }
+  /* =========================================
+   BOTÕES DE AÇÕES DO DASHBOARD
+========================================= */
+
+.dashboard-heading-actions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+/* BOTÕES DE AGENDA, SERVIÇOS E HORÁRIOS */
+
+.dashboard-heading-actions .btn-ver-agenda {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    min-height: 44px;
+    padding: 12px 18px;
+
+    background: rgba(214, 173, 84, 0.08);
+    color: #d6ad54;
+
+    border: 1px solid #d6ad54;
+    border-radius: 8px;
+
+    font-size: 13px;
+    font-weight: 600;
+    white-space: nowrap;
+
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.dashboard-heading-actions .btn-ver-agenda:hover {
+    background: #d6ad54;
+    color: #151515;
+
+    transform: translateY(-2px);
+    box-shadow: 0 4px 15px rgba(214, 173, 84, 0.2);
+}
+
+.dashboard-heading-actions .btn-ver-agenda:active {
+    transform: translateY(0);
+}
+
+/* RESPONSIVIDADE */
+
+@media (max-width: 1200px) {
+    .dashboard-heading {
+        flex-wrap: wrap;
+        gap: 20px;
+    }
+
+    .dashboard-heading-actions {
+        width: 100%;
+        justify-content: flex-start;
+    }
+}
+
+@media (max-width: 600px) {
+    .dashboard-heading-actions {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+        width: 100%;
+    }
+
+    .dashboard-heading-actions button {
+        width: 100%;
+        min-height: 44px;
+        padding: 10px;
+        font-size: 12px;
+        white-space: normal;
+    }
+
+    .dashboard-heading-actions .btn-novo-agendamento {
+        grid-column: 1 / -1;
+    }
+}
