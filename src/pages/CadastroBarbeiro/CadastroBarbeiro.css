@@ -368,6 +368,187 @@
   transform: translateY(0);
 }
 
+
+/* ==============================
+   SELEÇÃO DE SERVIÇOS
+============================== */
+
+.servicos-descricao {
+  color: #a6a6a6;
+  font-size: 14px;
+  margin: 4px 0 15px;
+}
+
+.servicos-selecao {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 14px;
+}
+
+.servico-opcao {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 18px;
+  background: #171717;
+  border: 1px solid #393329;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.servico-opcao:hover {
+  border-color: #d9b45d;
+  background: #242016;
+}
+
+.servico-opcao.selecionado {
+  border-color: #d9b45d;
+  background: rgba(217, 180, 93, 0.10);
+}
+
+.servico-opcao input[type="checkbox"] {
+  width: 19px;
+  height: 19px;
+  flex-shrink: 0;
+  accent-color: #d9b45d;
+  cursor: pointer;
+}
+
+.servico-informacoes {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.servico-informacoes strong {
+  color: #ffffff;
+  font-size: 15px;
+}
+
+.servico-informacoes span {
+  color: #d9b45d;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.servicos-contador {
+  display: block;
+  color: #d9b45d;
+  margin-top: 12px;
+  font-size: 13px;
+}
+
+/* =====================================
+   HORÁRIOS DE TRABALHO
+===================================== */
+
+.horarios-descricao {
+  color: #a6a6a6;
+  font-size: 14px;
+  margin: 5px 0 18px;
+}
+
+.horarios-configuracao {
+  background: #111111;
+  border: 1px solid #66532d;
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.horarios-cabecalho,
+.horario-linha {
+  display: grid;
+  grid-template-columns: 1.5fr 1fr 1fr;
+  align-items: center;
+  gap: 15px;
+  padding: 15px;
+}
+
+.horarios-cabecalho {
+  background: #1c1c1c;
+  color: #d9b45d;
+  font-size: 13px;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.horario-linha {
+  border-top: 1px solid #30291d;
+  transition: background 0.2s;
+}
+
+.horario-linha:hover {
+  background: rgba(217, 180, 93, 0.05);
+}
+
+.horario-linha.inativo {
+  opacity: 0.45;
+}
+
+.horario-dia {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: #ffffff;
+  cursor: pointer;
+}
+
+.horario-dia input[type="checkbox"] {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+  accent-color: #d9b45d;
+  cursor: pointer;
+}
+
+.horario-linha input[type="time"],
+.horario-intervalo select {
+  width: 100%;
+  min-width: 0;
+  padding: 12px;
+  background: #1b1b1b;
+  border: 1px solid #66532d;
+  border-radius: 8px;
+  color: #ffffff;
+  color-scheme: dark;
+  outline: none;
+  box-sizing: border-box;
+}
+
+.horario-linha input[type="time"]:focus,
+.horario-intervalo select:focus {
+  border-color: #d9b45d;
+}
+
+.horario-linha input:disabled {
+  cursor: not-allowed;
+}
+
+.horario-intervalo {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 20px;
+}
+
+.horario-intervalo label {
+  color: #d9b45d;
+  font-weight: 600;
+}
+
+.horario-intervalo small {
+  color: #a6a6a6;
+  font-size: 12px;
+}
+
+.horarios-contador {
+  color: #d9b45d;
+  font-size: 13px;
+  margin-top: 15px;
+}
+
+
 /* =========================================================
    6. RESPONSIVIDADE (DESKTOP-FIRST)
 ========================================================= */
@@ -490,6 +671,27 @@
   .btn-cancelar,
   .btn-cadastrar {
     width: 100%;
+  }
+
+  @media (max-width: 600px) {
+
+    .horarios-cabecalho,
+    .horario-linha {
+      grid-template-columns: 1.3fr 1fr 1fr;
+      gap: 6px;
+      padding: 10px;
+      font-size: 12px;
+    }
+
+    .horario-dia {
+      gap: 5px;
+      font-size: 12px;
+    }
+
+    .horario-linha input[type="time"] {
+      padding: 6px;
+      font-size: 12px;
+    }
   }
 }
 

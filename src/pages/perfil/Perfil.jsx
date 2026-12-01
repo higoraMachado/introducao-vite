@@ -14,6 +14,7 @@ function formatarUsuario(dados) {
     nome: dados.usuario_nome || "",
     email: dados.usuario_email || "",
     telefone: dados.usuario_telefone || "",
+    foto: dados.usuario_foto || "null",
     nascimento: dados.usuario_dt_nascimento
       ? String(dados.usuario_dt_nascimento).slice(0, 10)
       : "",
@@ -21,8 +22,8 @@ function formatarUsuario(dados) {
       tipo === 1
         ? "Administrador"
         : tipo === 2
-        ? "Barbeiro"
-        : "Cliente",
+          ? "Barbeiro"
+          : "Cliente",
     tipoNumero: tipo,
     ativo: Number(dados.usuario_ativo) === 1,
   };
@@ -43,6 +44,10 @@ function Perfil() {
   const [novaSenha, setNovaSenha] = useState("");
   const [confirmarSenha, setConfirmarSenha] = useState("");
   const [salvandoSenha, setSalvandoSenha] = useState(false);
+
+  const [fotoSelecionada, setFotoSelecionada] = useState(null);
+  const [previewFoto, setPreviewFoto] = useState("");
+  const [salvandoFoto, setSalvandoFoto] = useState(false);
 
   function obterToken() {
     return localStorage.getItem("token");
@@ -88,8 +93,8 @@ function Perfil() {
         if (!resposta.ok || resultado.sucesso === false) {
           throw new Error(
             resultado.message ||
-              resultado.mensagem ||
-              "Erro ao carregar perfil."
+            resultado.mensagem ||
+            "Erro ao carregar perfil."
           );
         }
 
@@ -205,8 +210,8 @@ function Perfil() {
       if (!resposta.ok || resultado.sucesso === false) {
         throw new Error(
           resultado.message ||
-            resultado.mensagem ||
-            "Erro ao salvar perfil."
+          resultado.mensagem ||
+          "Erro ao salvar perfil."
         );
       }
 
@@ -248,6 +253,174 @@ function Perfil() {
       setSalvandoPerfil(false);
     }
   }
+
+  useEffect(() => {
+    if (!fotoSelecionada) {
+      setPreviewFoto("");
+      return;
+    }
+
+    const url = URL.createObjectURL(
+      fotoSelecionada
+    );
+
+    setPreviewFoto(url);
+
+    return () => {
+      URL.revokeObjectURL(url);
+    };
+  }, [fotoSelecionada]);
+
+  function selecionarFoto(event) {
+    const arquivo = event.target.files?.[0];
+
+    event.target.value = "";
+
+    if (!arquivo) return;
+
+    const formatos = [
+      "image/jpeg",
+      "image/png",
+      "image/webp"
+    ];
+
+    if (!formatos.includes(arquivo.type)) {
+      alert("Utilize JPG, PNG ou WEBP.");
+      return;
+    }
+
+    if (arquivo.size > 2 * 1024 * 1024) {
+      alert("A foto deve ter até 2 MB.");
+      return;
+    }
+
+    setFotoSelecionada(arquivo);
+  }
+
+  function atualizarFotoLocal(caminho) {
+    setUsuario((anterior) => ({
+      ...anterior,
+      foto: caminho
+    }));
+
+    setDadosEditados((anterior) => ({
+      ...anterior,
+      foto: caminho
+    }));
+
+    try {
+      const usuarioLocal = JSON.parse(
+        localStorage.getItem("usuario") || "{}"
+      );
+
+      localStorage.setItem(
+        "usuario",
+        JSON.stringify({
+          ...usuarioLocal,
+          usuario_foto: caminho
+        })
+      );
+    } catch {
+      // O perfil continua atualizado na tela.
+    }
+  }
+
+  async function salvarFoto() {
+    if (!fotoSelecionada || salvandoFoto) {
+      return;
+    }
+
+    setSalvandoFoto(true);
+
+    try {
+      const formData = new FormData();
+
+      formData.append(
+        "foto",
+        fotoSelecionada
+      );
+
+      const resposta = await fetch(
+        `${API}/usuarios/perfil/foto`,
+        {
+          method: "PUT",
+
+          headers: {
+            Authorization: `Bearer ${obterToken()}`
+          },
+
+          body: formData
+        }
+      );
+
+      const resultado = await resposta.json();
+
+      if (!resposta.ok || resultado.sucesso === false) {
+        throw new Error(
+          resultado.message ||
+          "Erro ao salvar foto."
+        );
+      }
+
+      atualizarFotoLocal(
+        resultado.dados.usuario_foto
+      );
+
+      setFotoSelecionada(null);
+
+      alert("Foto atualizada com sucesso!");
+
+    } catch (erro) {
+      alert(erro.message);
+    } finally {
+      setSalvandoFoto(false);
+    }
+  }
+
+  async function removerFoto() {
+    if (salvandoFoto) return;
+
+    if (!window.confirm(
+      "Deseja remover sua foto de perfil?"
+    )) {
+      return;
+    }
+
+    setSalvandoFoto(true);
+
+    try {
+      const resposta = await fetch(
+        `${API}/usuarios/perfil/foto`,
+        {
+          method: "DELETE",
+
+          headers: {
+            Authorization: `Bearer ${obterToken()}`
+          }
+        }
+      );
+
+      const resultado = await resposta.json();
+
+      if (!resposta.ok || resultado.sucesso === false) {
+        throw new Error(
+          resultado.message ||
+          "Erro ao remover foto."
+        );
+      }
+
+      atualizarFotoLocal(null);
+      setFotoSelecionada(null);
+
+      alert("Foto removida com sucesso!");
+
+    } catch (erro) {
+      alert(erro.message);
+    } finally {
+      setSalvandoFoto(false);
+    }
+  }
+
 
   function abrirModalSenha() {
     setSenhaAtual("");
@@ -315,8 +488,8 @@ function Perfil() {
       if (!resposta.ok || resultado.sucesso === false) {
         throw new Error(
           resultado.message ||
-            resultado.mensagem ||
-            "Erro ao alterar senha."
+          resultado.mensagem ||
+          "Erro ao alterar senha."
         );
       }
 
@@ -363,7 +536,7 @@ function Perfil() {
 
   return (
     <main className="perfil-page">
-  <header className="dashboard-header">
+      <header className="dashboard-header">
         <div className="dashboard-left">
           <button
             type="button"
@@ -394,7 +567,15 @@ function Perfil() {
           </div>
 
           <div className="dashboard-avatar">
-            {usuario.nome.charAt(0).toUpperCase()}
+            {usuario.foto ? (
+              <img
+                src={`${API}${usuario.foto}`}
+                alt="Foto de perfil"
+                className="perfil-avatar-imagem"
+              />
+            ) : (
+              usuario.nome.charAt(0).toUpperCase()
+            )}
           </div>
         </div>
       </header>
@@ -421,12 +602,108 @@ function Perfil() {
 
 
 
-          <div className="profile-hero-card">
+        <div className="profile-hero-card">
+
           <div className="profile-photo-section">
-            <div className="profile-photo">
-              {usuario.nome.charAt(0).toUpperCase()}
+
+            <div className="perfil-avatar-wrapper">
+
+              <div className="profile-photo">
+
+                {previewFoto || usuario.foto ? (
+                  <img
+                    src={
+                      previewFoto ||
+                      `${API}${usuario.foto}`
+                    }
+                    alt="Foto de perfil"
+                    className="perfil-avatar-imagem"
+                  />
+                ) : (
+                  usuario.nome.charAt(0).toUpperCase()
+                )}
+
+              </div>
+
+              <label
+                htmlFor="perfil-upload-foto"
+                className="perfil-camera"
+                title="Alterar foto"
+              >
+                <svg
+                  width="22"
+                  height="22"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                >
+                  <path d="M14 4H10L8 7H4a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-4z" />
+                  <circle cx="12" cy="14" r="4" />
+                </svg>
+              </label>
+
+              <input
+                id="perfil-upload-foto"
+                type="file"
+                accept="image/jpeg,image/png,image/webp"
+                onChange={selecionarFoto}
+                disabled={salvandoFoto || salvandoPerfil}
+                hidden
+              />
+
             </div>
+
+            <label
+              htmlFor="perfil-upload-foto"
+              className="perfil-alterar-foto"
+            >
+              Alterar foto
+            </label>
+
+            <small className="perfil-foto-limite">
+              JPG, PNG ou WEBP — até 2 MB
+            </small>
+
+            {fotoSelecionada ? (
+              <div className="perfil-foto-acoes">
+
+                <button
+                  type="button"
+                  className="perfil-btn-salvar-foto"
+                  onClick={salvarFoto}
+                  disabled={salvandoFoto || salvandoPerfil}
+                >
+                  {salvandoFoto
+                    ? "Salvando..."
+                    : "Salvar foto"}
+                </button>
+
+                <button
+                  type="button"
+                  className="perfil-btn-cancelar-foto"
+                  onClick={() => setFotoSelecionada(null)}
+                  disabled={salvandoFoto}
+                >
+                  Cancelar
+                </button>
+
+              </div>
+            ) : usuario.foto ? (
+              <button
+                type="button"
+                className="perfil-btn-remover-foto"
+                onClick={removerFoto}
+                disabled={salvandoFoto || salvandoPerfil}
+              >
+                Remover foto
+              </button>
+            ) : null}
+
           </div>
+
 
           <div className="profile-main-info">
             <h2>{usuario.nome}</h2>

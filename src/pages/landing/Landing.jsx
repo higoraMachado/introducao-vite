@@ -275,9 +275,8 @@ function Landing() {
         </div>
 
         <nav
-          className={`landing-nav ${
-            menuAberto ? "menu-aberto" : ""
-          }`}
+          className={`landing-nav ${menuAberto ? "menu-aberto" : ""
+            }`}
         >
 
           <a
@@ -325,9 +324,8 @@ function Landing() {
         </button>
 
         <button
-          className={`menu-mobile ${
-            menuAberto ? "ativo" : ""
-          }`}
+          className={`menu-mobile ${menuAberto ? "ativo" : ""
+            }`}
           onClick={() => setMenuAberto(!menuAberto)}
           aria-label="Abrir menu"
           aria-expanded={menuAberto}
@@ -469,9 +467,8 @@ function Landing() {
 
             <article
               key={servico.servico_id}
-              className={`service-card ${
-                identificarEstilo(servico.servico_nome)
-              }`}
+              className={`service-card ${identificarEstilo(servico.servico_nome)
+                }`}
             >
 
               <div className="service-overlay"></div>
@@ -551,9 +548,8 @@ function Landing() {
 
           <div
             ref={aboutTitleRef}
-            className={`reveal-fade-up ${
-              visibleElements.title ? "visible" : ""
-            }`}
+            className={`reveal-fade-up ${visibleElements.title ? "visible" : ""
+              }`}
           >
 
             <span className="section-label">
@@ -569,9 +565,8 @@ function Landing() {
 
           <div
             ref={aboutText1Ref}
-            className={`reveal-fade-up delay-1 ${
-              visibleElements.text1 ? "visible" : ""
-            }`}
+            className={`reveal-fade-up delay-1 ${visibleElements.text1 ? "visible" : ""
+              }`}
           >
 
             <p>
@@ -583,9 +578,8 @@ function Landing() {
 
           <div
             ref={aboutText2Ref}
-            className={`reveal-fade-up delay-2 ${
-              visibleElements.text2 ? "visible" : ""
-            }`}
+            className={`reveal-fade-up delay-2 ${visibleElements.text2 ? "visible" : ""
+              }`}
           >
 
             <p>
@@ -681,11 +675,24 @@ function Landing() {
               key={barbeiro.usuario_id}
             >
 
+
               <div className="team-photo">
 
-                <span>
+                <span className="team-photo-inicial">
                   {pegarInicial(barbeiro.usuario_nome)}
                 </span>
+
+                {barbeiro.barbeiro_foto && (
+                  <img
+                    src={`${API_URL}${barbeiro.barbeiro_foto}`}
+                    alt={barbeiro.usuario_nome}
+                    className="team-photo-img"
+                    loading="lazy"
+                    onError={(e) => {
+                      e.currentTarget.style.display = "none";
+                    }}
+                  />
+                )}
 
               </div>
 

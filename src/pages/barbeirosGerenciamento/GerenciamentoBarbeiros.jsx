@@ -469,10 +469,18 @@ function GerenciamentoBarbeiros() {
                       <tr key={barbeiro.usuario_id}>
                         <td>
                           <div className="barbeiro-info">
+
                             <div className="barbeiro-avatar">
-                              {barbeiro.usuario_nome
-                                ?.charAt(0)
-                                .toUpperCase() || "B"}
+                              {barbeiro.barbeiro_foto ? (
+                                <img
+                                  src={`${API_URL}${barbeiro.barbeiro_foto}`}
+                                  alt={barbeiro.usuario_nome}
+                                />
+                              ) : (
+                                barbeiro.usuario_nome
+                                  ?.charAt(0)
+                                  .toUpperCase() || "B"
+                              )}
                             </div>
 
                             <div>

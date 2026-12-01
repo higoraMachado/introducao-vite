@@ -280,11 +280,11 @@ body {
   gap: 30px;
 }
 
-.perfil-topo > div {
+.perfil-topo>div {
   flex: 1;
 }
 
-.perfil-topo > p {
+.perfil-topo>p {
   max-width: 430px;
   margin: 8px 0 0;
   color: var(--cor-texto-secundario);
@@ -413,6 +413,145 @@ body {
   align-items: center;
   justify-content: center;
 }
+
+/* ===================================
+   FOTO DE PERFIL
+=================================== */
+
+.perfil-page .profile-photo-section {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+
+.perfil-avatar-wrapper {
+  position: relative;
+  width: 120px;
+  height: 120px;
+}
+
+.perfil-page .profile-photo {
+  width: 120px;
+  height: 120px;
+  border-radius: 50%;
+  overflow: hidden;
+  box-sizing: border-box;
+}
+
+.perfil-avatar-imagem {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 50%;
+}
+
+.perfil-page .dashboard-avatar {
+  overflow: hidden;
+}
+
+.perfil-camera {
+  position: absolute;
+  right: -4px;
+  bottom: -4px;
+
+  width: 38px;
+  height: 38px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  background: #171717;
+  color: #d9b45d;
+  border: 2px solid #d9b45d;
+  border-radius: 50%;
+
+  cursor: pointer;
+  transition: all 0.25s ease;
+  box-shadow: 0 4px 12px #0005;
+}
+
+.perfil-camera:hover {
+  background: #d9b45d;
+  color: #171717;
+  transform: scale(1.1);
+}
+
+.perfil-alterar-foto {
+  color: #d9b45d;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.perfil-alterar-foto:hover {
+  text-decoration: underline;
+}
+
+.perfil-foto-limite {
+  color: #999;
+  font-size: 10px;
+  text-align: center;
+}
+
+.perfil-foto-acoes {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.perfil-btn-salvar-foto,
+.perfil-btn-cancelar-foto {
+  padding: 9px 13px;
+  border-radius: 7px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.perfil-btn-salvar-foto {
+  background: #d9b45d;
+  color: #171717;
+  border: 1px solid #d9b45d;
+}
+
+.perfil-btn-salvar-foto:hover {
+  background: #edca78;
+}
+
+.perfil-btn-cancelar-foto {
+  background: transparent;
+  color: #d9b45d;
+  border: 1px solid #d9b45d;
+}
+
+.perfil-btn-cancelar-foto:hover {
+  background: #292217;
+}
+
+.perfil-btn-remover-foto {
+  background: transparent;
+  border: none;
+  color: #ef7777;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.perfil-btn-remover-foto:hover {
+  text-decoration: underline;
+  color: #ff9999;
+}
+
+.perfil-foto-acoes button:disabled,
+.perfil-btn-remover-foto:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
 
 /* =========================================================
    5. GRADE PRINCIPAL, FORMULÁRIO & SIDEBAR
@@ -638,7 +777,7 @@ body {
   box-shadow: var(--sombra-card);
 }
 
-.profile-summary > .heading-label {
+.profile-summary>.heading-label {
   margin-bottom: 15px;
   color: #9b7931;
 }
@@ -823,7 +962,7 @@ body {
   font-size: 21px;
 }
 
-.modal > p {
+.modal>p {
   margin: 8px 0 22px;
   color: var(--cor-texto-secundario);
   font-size: 12px;
@@ -879,6 +1018,7 @@ body {
 ========================================================= */
 
 @media (max-width: 1100px) {
+
   .dashboard-header,
   .perfil-content {
     padding-left: 30px;
@@ -993,7 +1133,7 @@ body {
     gap: 8px;
   }
 
-  .perfil-topo > p {
+  .perfil-topo>p {
     max-width: none;
     margin: 0;
     text-align: left;

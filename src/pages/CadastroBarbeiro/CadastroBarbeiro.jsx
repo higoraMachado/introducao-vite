@@ -20,6 +20,22 @@ function CadastroBarbeiro() {
   const [carregando, setCarregando] = useState(false);
   const [mensagem, setMensagem] = useState('');
   const [erro, setErro] = useState('');
+  const [servicos, setServicos] = useState([]);
+  const [servicosSelecionados, setServicosSelecionados] = useState([]);
+  const [carregandoServicos, setCarregandoServicos] = useState(true);
+  const [erroServicos, setErroServicos] = useState('');
+  const [horarios, setHorarios] = useState([
+    { dia: 'Segunda', nome: 'Segunda-feira', ativo: true, inicio: '08:00', fim: '18:00' },
+    { dia: 'Terca', nome: 'Terça-feira', ativo: true, inicio: '08:00', fim: '18:00' },
+    { dia: 'Quarta', nome: 'Quarta-feira', ativo: true, inicio: '08:00', fim: '18:00' },
+    { dia: 'Quinta', nome: 'Quinta-feira', ativo: true, inicio: '08:00', fim: '18:00' },
+    { dia: 'Sexta', nome: 'Sexta-feira', ativo: true, inicio: '08:00', fim: '18:00' },
+    { dia: 'Sabado', nome: 'Sábado', ativo: true, inicio: '08:00', fim: '16:00' },
+    { dia: 'Domingo', nome: 'Domingo', ativo: false, inicio: '08:00', fim: '12:00' },
+  ]);
+
+  const [intervalo, setIntervalo] = useState(30);
+
 
   useEffect(() => {
     return () => {
@@ -73,6 +89,55 @@ function CadastroBarbeiro() {
     setPreviewFoto(URL.createObjectURL(arquivo));
     setErro('');
   }
+
+
+  useEffect(() => {
+    async function carregarServicos() {
+      try {
+        setCarregandoServicos(true);
+        setErroServicos('');
+
+        const token = localStorage.getItem('token');
+
+        const resposta = await fetch(
+          `${API_URL}/servicos`,
+          {
+            headers: {
+              Authorization: `Bearer ${token}`,
+            },
+          }
+        );
+
+        const resultado = await resposta.json();
+
+        if (!resposta.ok || resultado.sucesso === false) {
+          throw new Error('Erro ao carregar serviços.');
+        }
+
+        const lista = Array.isArray(resultado.dados)
+          ? resultado.dados
+          : [];
+
+        setServicos(
+          lista.filter(
+            (servico) =>
+              Number(servico.servico_ativo) === 1
+          )
+        );
+
+      } catch (error) {
+        console.error(error);
+        setErroServicos(
+          'Não foi possível carregar os serviços.'
+        );
+      } finally {
+        setCarregandoServicos(false);
+      }
+    }
+
+    carregarServicos();
+  }, []);
+
 
   function converterFotoParaBase64(arquivo) {
     return new Promise((resolve, reject) => {
@@ -143,6 +208,31 @@ function CadastroBarbeiro() {
     return resultado;
   }
 
+  function alternarServico(servicoId) {
+    const id = Number(servicoId);
+
+    setServicosSelecionados((anteriores) =>
+      anteriores.includes(id)
+        ? anteriores.filter((item) => item !== id)
+        : [...anteriores, id]
+    );
+  }
+  if (servicosSelecionados.length === 0) {
+    setErro('Selecione pelo menos um serviço.');
+    return;
+  }
+
+  function alterarHorario(index, campo, valor) {
+    setHorarios((anteriores) =>
+      anteriores.map((horario, i) =>
+        i === index
+          ? { ...horario, [campo]: valor }
+          : horario
+      )
+    );
+  }
+
+
 
   async function cadastrarBarbeiro(event) {
     event.preventDefault();
@@ -187,6 +277,37 @@ function CadastroBarbeiro() {
       setErro('Sua sessão expirou. Faça login novamente.');
       return;
     }
+
+    const horariosAtivos = horarios.filter(
+      (horario) => horario.ativo
+    );
+
+    if (horariosAtivos.length === 0) {
+      setErro(
+        'Selecione pelo menos um dia de atendimento.'
+      );
+      return;
+    }
+
+    const horarioInvalido = horariosAtivos.find(
+      (horario) =>
+        !horario.inicio ||
+        !horario.fim ||
+        horario.inicio >= horario.fim
+    );
+
+    if (horarioInvalido) {
+      setErro(
+        `Verifique os horários de ${horarioInvalido.nome}.`
+      );
+      return;
+    }
+
+    if (![10, 15, 20, 30, 40, 60].includes(intervalo)) {
+      setErro('Selecione um intervalo válido.');
+      return;
+    }
+
 
     setCarregando(true);
 
@@ -240,11 +361,48 @@ function CadastroBarbeiro() {
         token
       );
 
+      // 4. Vincula os serviços selecionados ao barbeiro
+      for (const servicoId of servicosSelecionados) {
+        await enviarRequisicao(
+          '/barbeiros_servicos',
+          {
+            usuario_id: usuarioId,
+            servico_id: servicoId,
+          },
+          token
+        );
+      }
 
-      setMensagem('Barbeiro cadastrado com sucesso!');
+      // Cadastra os horários de trabalho do barbeiro
+      for (const horario of horariosAtivos) {
+        await enviarRequisicao(
+          '/horarios_disponiveis',
+          {
+            usuario_id: usuarioId,
+
+            horario_disponivel_dia_semana:
+              horario.dia,
+
+            horario_disponivel_hora_inicio:
+              `${horario.inicio}:00`,
+
+            horario_disponivel_hora_fim:
+              `${horario.fim}:00`,
+
+            horario_disponivel_intervalo:
+              intervalo,
+          },
+          token
+        );
+      }
+
+      setMensagem(
+        'Barbeiro cadastrado com sucesso! Serviços e horários configurados.'
+      );
+
       setFormulario({ ...formularioInicial });
       setPreviewFoto('');
-
+      setServicosSelecionados([]);
     } catch (error) {
       console.error('Erro ao cadastrar barbeiro:', error);
 
@@ -463,6 +621,176 @@ function CadastroBarbeiro() {
                   required
                 />
               </div>
+
+              {/* SERVIÇOS DO BARBEIRO */}
+              <div className="form-group form-full">
+
+                <label>Serviços realizados *</label>
+
+                <p className="servicos-descricao">
+                  Selecione os serviços que este barbeiro realiza.
+                </p>
+
+                {carregandoServicos ? (
+                  <p>Carregando serviços...</p>
+                ) : erroServicos ? (
+                  <p role="alert">{erroServicos}</p>
+                ) : servicos.length === 0 ? (
+                  <p>Nenhum serviço ativo cadastrado.</p>
+                ) : (
+                  <div className="servicos-selecao">
+
+                    {servicos.map((servico) => {
+                      const id = Number(servico.servico_id);
+                      const selecionado =
+                        servicosSelecionados.includes(id);
+
+                      return (
+                        <label
+                          key={id}
+                          className={`servico-opcao ${selecionado ? 'selecionado' : ''
+                            }`}
+                        >
+                          <input
+                            type="checkbox"
+                            checked={selecionado}
+                            onChange={() => alternarServico(id)}
+                            disabled={carregando}
+                          />
+
+                          <div className="servico-informacoes">
+                            <strong>
+                              {servico.servico_nome}
+                            </strong>
+
+                            <span>
+                              {Number(
+                                servico.servico_preco
+                              ).toLocaleString('pt-BR', {
+                                style: 'currency',
+                                currency: 'BRL',
+                              })}
+                            </span>
+                          </div>
+
+                        </label>
+                      );
+                    })}
+
+                  </div>
+                )}
+
+                <small className="servicos-contador">
+                  {servicosSelecionados.length} serviço(s) selecionado(s)
+                </small>
+
+              </div>
+
+              {/* HORÁRIOS DE TRABALHO */}
+              <div className="form-group form-full">
+
+                <label>Horários de trabalho *</label>
+
+                <p className="horarios-descricao">
+                  Configure os dias e horários de atendimento.
+                </p>
+
+                <div className="horarios-configuracao">
+
+                  <div className="horarios-cabecalho">
+                    <span>Dia da semana</span>
+                    <span>Entrada</span>
+                    <span>Saída</span>
+                  </div>
+
+                  {horarios.map((horario, index) => (
+                    <div
+                      key={horario.dia}
+                      className={`horario-linha ${horario.ativo ? 'ativo' : 'inativo'
+                        }`}
+                    >
+                      <label className="horario-dia">
+                        <input
+                          type="checkbox"
+                          checked={horario.ativo}
+                          disabled={carregando}
+                          onChange={(e) =>
+                            alterarHorario(
+                              index,
+                              'ativo',
+                              e.target.checked
+                            )
+                          }
+                        />
+
+                        <span>{horario.nome}</span>
+                      </label>
+
+                      <input
+                        type="time"
+                        aria-label={`Entrada ${horario.nome}`}
+                        value={horario.inicio}
+                        disabled={!horario.ativo || carregando}
+                        onChange={(e) =>
+                          alterarHorario(
+                            index,
+                            'inicio',
+                            e.target.value
+                          )
+                        }
+                      />
+
+                      <input
+                        type="time"
+                        aria-label={`Saída ${horario.nome}`}
+                        value={horario.fim}
+                        disabled={!horario.ativo || carregando}
+                        onChange={(e) =>
+                          alterarHorario(
+                            index,
+                            'fim',
+                            e.target.value
+                          )
+                        }
+                      />
+
+                    </div>
+                  ))}
+
+                </div>
+
+                <div className="horario-intervalo">
+                  <label>Intervalo entre horários</label>
+
+                  <select
+                    value={intervalo}
+                    disabled={carregando}
+                    onChange={(e) =>
+                      setIntervalo(Number(e.target.value))
+                    }
+                  >
+                    <option value={10}>10 minutos</option>
+                    <option value={15}>15 minutos</option>
+                    <option value={20}>20 minutos</option>
+                    <option value={30}>30 minutos</option>
+                    <option value={40}>40 minutos</option>
+                    <option value={60}>60 minutos</option>
+                  </select>
+
+                  <small>
+                    Define a frequência dos horários disponíveis
+                    para agendamento.
+                  </small>
+                </div>
+
+                <p className="horarios-contador">
+                  {horarios.filter((h) => h.ativo).length}
+                  {' '}dias de atendimento por semana
+                </p>
+
+              </div>
+
+
 
               {/* FOTO */}
               <div className="form-group form-full">
