@@ -1,4 +1,3 @@
-
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import logoHope from "../../assets/logo_login.png";
@@ -97,16 +96,15 @@ function calcularFim(inicio, minutos) {
 }
 
 function statusNormalizado(valor) {
-  return String(valor || "").toLowerCase().trim();
+  return String(valor || "")
+    .toLowerCase()
+    .trim();
 }
 
 function statusFinalizado(valor) {
-  return [
-    "cancelado",
-    "cancelada",
-    "concluido",
-    "concluído",
-  ].includes(statusNormalizado(valor));
+  return ["cancelado", "cancelada", "concluido", "concluído"].includes(
+    statusNormalizado(valor),
+  );
 }
 
 function tituloStatus(valor) {
@@ -114,7 +112,7 @@ function tituloStatus(valor) {
     agendado: "Agendado",
     confirmado: "Confirmado",
     concluido: "Concluído",
-    "concluído": "Concluído",
+    concluído: "Concluído",
     cancelado: "Cancelado",
     cancelada: "Cancelado",
   };
@@ -168,8 +166,7 @@ export default function MeusAgendamentos() {
   const [form, setForm] = useState(FORM_INICIAL);
 
   const [horarios, setHorarios] = useState([]);
-  const [buscandoHorarios, setBuscandoHorarios] =
-    useState(false);
+  const [buscandoHorarios, setBuscandoHorarios] = useState(false);
   const [erroHorarios, setErroHorarios] = useState("");
 
   const requisicao = useCallback(async (rota, opcoes = {}) => {
@@ -198,9 +195,7 @@ export default function MeusAgendamentos() {
 
     if (!resposta.ok) {
       throw new Error(
-        dados.message ||
-          dados.mensagem ||
-          `Erro HTTP ${resposta.status}`
+        dados.message || dados.mensagem || `Erro HTTP ${resposta.status}`,
       );
     }
 
@@ -212,13 +207,12 @@ export default function MeusAgendamentos() {
     setErro("");
 
     try {
-      const [rPerfil, rAgenda, rClientes, rServicos] =
-        await Promise.all([
-          requisicao("/usuarios/perfil"),
-          requisicao("/agendamentos"),
-          requisicao("/clientes"),
-          requisicao("/barbeiros_servicos"),
-        ]);
+      const [rPerfil, rAgenda, rClientes, rServicos] = await Promise.all([
+        requisicao("/usuarios/perfil"),
+        requisicao("/agendamentos"),
+        requisicao("/clientes"),
+        requisicao("/barbeiros_servicos"),
+      ]);
 
       const usuario = rPerfil.dados;
 
@@ -227,9 +221,7 @@ export default function MeusAgendamentos() {
       }
 
       if (Number(usuario.usuario_tipo) !== 2) {
-        throw new Error(
-          "Esta página é exclusiva para barbeiros."
-        );
+        throw new Error("Esta página é exclusiva para barbeiros.");
       }
 
       const barbeiroId = Number(usuario.usuario_id);
@@ -240,22 +232,22 @@ export default function MeusAgendamentos() {
       // autenticado. O filtro adicional protege a tela.
       setAgendamentos(
         lista(rAgenda).filter(
-          (item) => Number(item.barbeiro_id) === barbeiroId
-        )
+          (item) => Number(item.barbeiro_id) === barbeiroId,
+        ),
       );
 
       setClientes(
         lista(rClientes).filter(
           (item) =>
             item.usuario_ativo === undefined ||
-            Number(item.usuario_ativo) === 1
-        )
+            Number(item.usuario_ativo) === 1,
+        ),
       );
 
       setServicos(
         lista(rServicos).filter(
-          (item) => Number(item.usuario_id) === barbeiroId
-        )
+          (item) => Number(item.usuario_id) === barbeiroId,
+        ),
       );
     } catch (e) {
       setErro(e.message);
@@ -272,20 +264,15 @@ export default function MeusAgendamentos() {
     () =>
       servicos.find(
         (item) =>
-          String(item.barbeiro_servico_id) ===
-          String(form.barbeiro_servico_id)
+          String(item.barbeiro_servico_id) === String(form.barbeiro_servico_id),
       ),
-    [servicos, form.barbeiro_servico_id]
+    [servicos, form.barbeiro_servico_id],
   );
 
-  const duracao = duracaoMinutos(
-    servicoSelecionado?.servico_duracao
-  );
+  const duracao = duracaoMinutos(servicoSelecionado?.servico_duracao);
 
   const inicio =
-    form.data && form.horario
-      ? `${form.data}T${form.horario}`
-      : "";
+    form.data && form.horario ? `${form.data}T${form.horario}` : "";
 
   const fim = calcularFim(inicio, duracao);
 
@@ -317,19 +304,15 @@ export default function MeusAgendamentos() {
         });
 
         const resposta = await requisicao(
-          `/agendamentos/disponibilidade?${parametros}`
+          `/agendamentos/disponibilidade?${parametros}`,
         );
 
         if (!ativo) return;
 
         const encontrados = lista(resposta)
-          .map((item) =>
-            typeof item === "string" ? item : item.inicio
-          )
+          .map((item) => (typeof item === "string" ? item : item.inicio))
           .filter(
-            (hora) =>
-              typeof hora === "string" &&
-              /^\d{2}:\d{2}$/.test(hora)
+            (hora) => typeof hora === "string" && /^\d{2}:\d{2}$/.test(hora),
           );
 
         setHorarios([...new Set(encontrados)].sort());
@@ -360,8 +343,7 @@ export default function MeusAgendamentos() {
   const mesmoHorarioOriginal =
     Boolean(editando) &&
     inicio === inicioOriginal &&
-    String(form.barbeiro_servico_id) ===
-      String(editando?.barbeiro_servico_id);
+    String(form.barbeiro_servico_id) === String(editando?.barbeiro_servico_id);
 
   const horariosExibidos = useMemo(() => {
     const resultado = [...horarios];
@@ -370,8 +352,7 @@ export default function MeusAgendamentos() {
       editando &&
       form.horario &&
       inicio === inicioOriginal &&
-      String(form.barbeiro_servico_id) ===
-        String(editando.barbeiro_servico_id)
+      String(form.barbeiro_servico_id) === String(editando.barbeiro_servico_id)
     ) {
       resultado.push(form.horario);
     }
@@ -390,23 +371,16 @@ export default function MeusAgendamentos() {
     const termo = pesquisa.trim().toLowerCase();
 
     return agendamentos.filter((item) => {
-      const texto = [
-        item.usuario_nome,
-        item.servico_nome,
-        item.agendamento_id,
-      ]
+      const texto = [item.usuario_nome, item.servico_nome, item.agendamento_id]
         .join(" ")
         .toLowerCase();
 
       return (
         (!termo || texto.includes(termo)) &&
         (!filtroStatus ||
-          statusNormalizado(item.agendamento_status) ===
-            filtroStatus) &&
+          statusNormalizado(item.agendamento_status) === filtroStatus) &&
         (!filtroData ||
-          dataLocal(
-            item.agendamento_dt_hr_inicio
-          ).startsWith(filtroData))
+          dataLocal(item.agendamento_dt_hr_inicio).startsWith(filtroData))
       );
     });
   }, [agendamentos, pesquisa, filtroStatus, filtroData]);
@@ -414,8 +388,7 @@ export default function MeusAgendamentos() {
   const resumo = useMemo(() => {
     const contar = (status) =>
       agendamentos.filter(
-        (a) =>
-          statusNormalizado(a.agendamento_status) === status
+        (a) => statusNormalizado(a.agendamento_status) === status,
       ).length;
 
     return {
@@ -446,17 +419,12 @@ export default function MeusAgendamentos() {
     setEditando(item);
     setForm({
       usuario_id: String(item.usuario_id || ""),
-      barbeiro_servico_id: String(
-        item.barbeiro_servico_id || ""
-      ),
+      barbeiro_servico_id: String(item.barbeiro_servico_id || ""),
       data: data.slice(0, 10),
       horario: data.slice(11, 16),
-      agendamento_status:
-        item.agendamento_status || "agendado",
-      agendamento_forma_pagamento:
-        item.agendamento_forma_pagamento || "",
-      agendamento_observacoes:
-        item.agendamento_observacoes || "",
+      agendamento_status: item.agendamento_status || "agendado",
+      agendamento_forma_pagamento: item.agendamento_forma_pagamento || "",
+      agendamento_observacoes: item.agendamento_observacoes || "",
     });
 
     setHorarios([]);
@@ -482,8 +450,7 @@ export default function MeusAgendamentos() {
     setForm((anterior) => ({
       ...anterior,
       [name]: value,
-      ...(name === "data" ||
-      name === "barbeiro_servico_id"
+      ...(name === "data" || name === "barbeiro_servico_id"
         ? { horario: "" }
         : {}),
     }));
@@ -509,53 +476,34 @@ export default function MeusAgendamentos() {
     }
 
     if (buscandoHorarios || erroHorarios) {
-      setErro(
-        "Aguarde a consulta de disponibilidade."
-      );
+      setErro("Aguarde a consulta de disponibilidade.");
       return;
     }
 
-    if (
-      !horarios.includes(form.horario) &&
-      !mesmoHorarioOriginal
-    ) {
-      setErro(
-        "Este horário não está disponível. Escolha outro."
-      );
+    if (!horarios.includes(form.horario) && !mesmoHorarioOriginal) {
+      setErro("Este horário não está disponível. Escolha outro.");
       return;
     }
 
     const dados = {
       usuario_id: Number(form.usuario_id),
-      barbeiro_servico_id: Number(
-        form.barbeiro_servico_id
-      ),
-      agendamento_dt_hr_inicio:
-        `${inicio.replace("T", " ")}:00`,
-      agendamento_dt_hr_fim:
-        `${fim.replace("T", " ")}:00`,
-      agendamento_observacoes:
-        form.agendamento_observacoes.trim(),
+      barbeiro_servico_id: Number(form.barbeiro_servico_id),
+      agendamento_dt_hr_inicio: `${inicio.replace("T", " ")}:00`,
+      agendamento_dt_hr_fim: `${fim.replace("T", " ")}:00`,
+      agendamento_observacoes: form.agendamento_observacoes.trim(),
       agendamento_forma_pagamento:
         form.agendamento_forma_pagamento.trim() || null,
     };
-
-    if (editando) {
-      dados.agendamento_status =
-        form.agendamento_status;
-    }
 
     setSalvando(true);
 
     try {
       await requisicao(
-        editando
-          ? `/agendamentos/${editando.agendamento_id}`
-          : "/agendamentos",
+        editando ? `/agendamentos/${editando.agendamento_id}` : "/agendamentos",
         {
           method: editando ? "PUT" : "POST",
           body: JSON.stringify(dados),
-        }
+        },
       );
 
       setModalAberto(false);
@@ -567,7 +515,37 @@ export default function MeusAgendamentos() {
       setSucesso(
         editando
           ? "Agendamento atualizado com sucesso!"
-          : "Agendamento cadastrado com sucesso!"
+          : "Agendamento cadastrado com sucesso!",
+      );
+    } catch (e) {
+      setErro(e.message);
+    } finally {
+      setSalvando(false);
+    }
+  }
+
+  async function alterarStatus(item, status) {
+    if (salvando) return;
+    const concluir = status === "concluido";
+    if (
+      !window.confirm(
+        concluir
+          ? "Confirma que o serviço foi realizado?"
+          : "Deseja confirmar este agendamento?",
+      )
+    )
+      return;
+    setSalvando(true);
+    setErro("");
+    setSucesso("");
+    try {
+      await requisicao(`/agendamentos/${item.agendamento_id}`, {
+        method: "PUT",
+        body: JSON.stringify({ agendamento_status: status }),
+      });
+      await carregar();
+      setSucesso(
+        concluir ? "Serviço concluído com sucesso!" : "Agendamento confirmado!",
       );
     } catch (e) {
       setErro(e.message);
@@ -579,7 +557,7 @@ export default function MeusAgendamentos() {
   async function cancelar(item) {
     if (
       !window.confirm(
-        `Deseja cancelar o agendamento #${item.agendamento_id} de ${item.usuario_nome}?`
+        `Deseja cancelar o agendamento #${item.agendamento_id} de ${item.usuario_nome}?`,
       )
     ) {
       return;
@@ -589,10 +567,9 @@ export default function MeusAgendamentos() {
     setSucesso("");
 
     try {
-      await requisicao(
-        `/agendamentos/${item.agendamento_id}`,
-        { method: "DELETE" }
-      );
+      await requisicao(`/agendamentos/${item.agendamento_id}`, {
+        method: "DELETE",
+      });
 
       await carregar();
       setSucesso("Agendamento cancelado com sucesso!");
@@ -631,9 +608,7 @@ export default function MeusAgendamentos() {
         <div className="mba-topo">
           <div>
             <h2>Minha Agenda</h2>
-            <p>
-              Visualize e gerencie seus atendimentos.
-            </p>
+            <p>Visualize e gerencie seus atendimentos.</p>
           </div>
 
           <button
@@ -645,16 +620,10 @@ export default function MeusAgendamentos() {
           </button>
         </div>
 
-        {sucesso && (
-          <div className="mba-alerta mba-sucesso">
-            {sucesso}
-          </div>
-        )}
+        {sucesso && <div className="mba-alerta mba-sucesso">{sucesso}</div>}
 
         {erro && !modalAberto && (
-          <div className="mba-alerta mba-erro">
-            {erro}
-          </div>
+          <div className="mba-alerta mba-erro">{erro}</div>
         )}
 
         <section className="mba-estatisticas">
@@ -677,44 +646,32 @@ export default function MeusAgendamentos() {
 
           <div className="mba-filtros">
             <div className="mba-campo">
-              <label htmlFor="mba-pesquisa">
-                Pesquisar
-              </label>
+              <label htmlFor="mba-pesquisa">Pesquisar</label>
               <input
                 id="mba-pesquisa"
                 type="text"
                 placeholder="Cliente, serviço ou ID"
                 value={pesquisa}
-                onChange={(e) =>
-                  setPesquisa(e.target.value)
-                }
+                onChange={(e) => setPesquisa(e.target.value)}
               />
             </div>
 
             <div className="mba-campo">
-              <label htmlFor="mba-filtro-data">
-                Data
-              </label>
+              <label htmlFor="mba-filtro-data">Data</label>
               <input
                 id="mba-filtro-data"
                 type="date"
                 value={filtroData}
-                onChange={(e) =>
-                  setFiltroData(e.target.value)
-                }
+                onChange={(e) => setFiltroData(e.target.value)}
               />
             </div>
 
             <div className="mba-campo">
-              <label htmlFor="mba-filtro-status">
-                Status
-              </label>
+              <label htmlFor="mba-filtro-status">Status</label>
               <select
                 id="mba-filtro-status"
                 value={filtroStatus}
-                onChange={(e) =>
-                  setFiltroStatus(e.target.value)
-                }
+                onChange={(e) => setFiltroStatus(e.target.value)}
               >
                 <option value="">Todos</option>
                 <option value="agendado">Agendado</option>
@@ -741,9 +698,7 @@ export default function MeusAgendamentos() {
           </div>
 
           {carregando ? (
-            <p className="mba-vazio">
-              Carregando agendamentos...
-            </p>
+            <p className="mba-vazio">Carregando agendamentos...</p>
           ) : (
             <div className="mba-tabela-rolagem">
               <table className="mba-tabela">
@@ -761,48 +716,56 @@ export default function MeusAgendamentos() {
 
                 <tbody>
                   {filtrados.map((item) => {
-                    const bloqueado = statusFinalizado(
-                      item.agendamento_status
-                    );
+                    const bloqueado = statusFinalizado(item.agendamento_status);
 
                     return (
                       <tr key={item.agendamento_id}>
                         <td>#{item.agendamento_id}</td>
                         <td>{item.usuario_nome || "-"}</td>
                         <td>{item.servico_nome || "-"}</td>
-                        <td>
-                          {formatarData(
-                            item.agendamento_dt_hr_inicio
-                          )}
-                        </td>
-                        <td>
-                          {formatarData(
-                            item.agendamento_dt_hr_fim
-                          )}
-                        </td>
+                        <td>{formatarData(item.agendamento_dt_hr_inicio)}</td>
+                        <td>{formatarData(item.agendamento_dt_hr_fim)}</td>
                         <td>
                           <span
                             className={
                               "mba-status mba-status-" +
-                              statusNormalizado(
-                                item.agendamento_status
-                              )
+                              statusNormalizado(item.agendamento_status)
                             }
                           >
-                            {tituloStatus(
-                              item.agendamento_status
-                            )}
+                            {tituloStatus(item.agendamento_status)}
                           </span>
                         </td>
                         <td>
                           <div className="mba-acoes">
+                            {statusNormalizado(item.agendamento_status) ===
+                              "agendado" && (
+                              <button
+                                type="button"
+                                className="mba-btn mba-btn-confirmar"
+                                disabled={salvando}
+                                onClick={() =>
+                                  alterarStatus(item, "confirmado")
+                                }
+                              >
+                                ✓ Confirmar
+                              </button>
+                            )}
+                            {statusNormalizado(item.agendamento_status) ===
+                              "confirmado" && (
+                              <button
+                                type="button"
+                                className="mba-btn mba-btn-concluir"
+                                disabled={salvando}
+                                onClick={() => alterarStatus(item, "concluido")}
+                              >
+                                ✓ Concluir serviço
+                              </button>
+                            )}
                             <button
                               type="button"
                               className="mba-btn mba-btn-editar"
-                              disabled={bloqueado}
-                              onClick={() =>
-                                abrirEdicao(item)
-                              }
+                              disabled={bloqueado || salvando}
+                              onClick={() => abrirEdicao(item)}
                             >
                               Editar
                             </button>
@@ -810,10 +773,8 @@ export default function MeusAgendamentos() {
                             <button
                               type="button"
                               className="mba-btn mba-btn-cancelar"
-                              disabled={bloqueado}
-                              onClick={() =>
-                                cancelar(item)
-                              }
+                              disabled={bloqueado || salvando}
+                              onClick={() => cancelar(item)}
                             >
                               Cancelar
                             </button>
@@ -863,14 +824,9 @@ export default function MeusAgendamentos() {
               </button>
             </div>
 
-            <form
-              className="mba-formulario"
-              onSubmit={salvar}
-            >
+            <form className="mba-formulario" onSubmit={salvar}>
               <div className="mba-campo">
-                <label htmlFor="mba-cliente">
-                  Cliente *
-                </label>
+                <label htmlFor="mba-cliente">Cliente *</label>
                 <select
                   id="mba-cliente"
                   name="usuario_id"
@@ -878,14 +834,9 @@ export default function MeusAgendamentos() {
                   onChange={alterarCampo}
                   required
                 >
-                  <option value="">
-                    Selecione o cliente
-                  </option>
+                  <option value="">Selecione o cliente</option>
                   {clientes.map((cliente) => (
-                    <option
-                      key={idCliente(cliente)}
-                      value={idCliente(cliente)}
-                    >
+                    <option key={idCliente(cliente)} value={idCliente(cliente)}>
                       {nomeCliente(cliente)}
                     </option>
                   ))}
@@ -893,9 +844,7 @@ export default function MeusAgendamentos() {
               </div>
 
               <div className="mba-campo">
-                <label htmlFor="mba-servico">
-                  Meu Serviço *
-                </label>
+                <label htmlFor="mba-servico">Meu Serviço *</label>
                 <select
                   id="mba-servico"
                   name="barbeiro_servico_id"
@@ -903,27 +852,21 @@ export default function MeusAgendamentos() {
                   onChange={alterarCampo}
                   required
                 >
-                  <option value="">
-                    Selecione o serviço
-                  </option>
+                  <option value="">Selecione o serviço</option>
                   {servicos.map((item) => (
                     <option
                       key={item.barbeiro_servico_id}
                       value={item.barbeiro_servico_id}
                     >
                       {item.servico_nome} —{" "}
-                      {duracaoMinutos(
-                        item.servico_duracao
-                      )} min
+                      {duracaoMinutos(item.servico_duracao)} min
                     </option>
                   ))}
                 </select>
               </div>
 
               <div className="mba-campo">
-                <label htmlFor="mba-data">
-                  Data do Atendimento *
-                </label>
+                <label htmlFor="mba-data">Data do Atendimento *</label>
                 <input
                   id="mba-data"
                   type="date"
@@ -936,38 +879,26 @@ export default function MeusAgendamentos() {
               </div>
 
               <div className="mba-campo">
-                <label>
-                  Horários Disponíveis *
-                </label>
+                <label>Horários Disponíveis *</label>
 
-                {!form.barbeiro_servico_id ||
-                !form.data ? (
-                  <p className="mba-ajuda">
-                    Escolha o serviço e a data.
-                  </p>
+                {!form.barbeiro_servico_id || !form.data ? (
+                  <p className="mba-ajuda">Escolha o serviço e a data.</p>
                 ) : buscandoHorarios ? (
-                  <p className="mba-ajuda">
-                    Consultando horários...
-                  </p>
+                  <p className="mba-ajuda">Consultando horários...</p>
                 ) : erroHorarios ? (
-                  <div className="mba-alerta mba-erro">
-                    {erroHorarios}
-                  </div>
+                  <div className="mba-alerta mba-erro">{erroHorarios}</div>
                 ) : horariosExibidos.length === 0 ? (
                   <p className="mba-ajuda">
-                    Nenhum horário disponível nesta data.
-                    Escolha outro dia.
+                    Nenhum horário disponível nesta data. Escolha outro dia.
                   </p>
                 ) : (
                   <div className="mba-horarios">
                     {horariosExibidos.map((hora) => {
-                      const selecionado =
-                        form.horario === hora;
+                      const selecionado = form.horario === hora;
 
                       const permitido =
                         horarios.includes(hora) ||
-                        (selecionado &&
-                          mesmoHorarioOriginal);
+                        (selecionado && mesmoHorarioOriginal);
 
                       return (
                         <button
@@ -976,9 +907,7 @@ export default function MeusAgendamentos() {
                           disabled={!permitido}
                           className={
                             "mba-horario" +
-                            (selecionado
-                              ? " mba-horario-selecionado"
-                              : "")
+                            (selecionado ? " mba-horario-selecionado" : "")
                           }
                           aria-pressed={selecionado}
                           onClick={() => {
@@ -1001,77 +930,35 @@ export default function MeusAgendamentos() {
                 <h3>Resumo do Atendimento</h3>
                 <p>
                   <strong>Duração:</strong>{" "}
-                  {duracao
-                    ? `${duracao} minutos`
-                    : "Selecione um serviço"}
+                  {duracao ? `${duracao} minutos` : "Selecione um serviço"}
                 </p>
                 <p>
                   <strong>Início:</strong>{" "}
-                  {inicio
-                    ? formatarData(inicio)
-                    : "Selecione um horário"}
+                  {inicio ? formatarData(inicio) : "Selecione um horário"}
                 </p>
                 <p>
                   <strong>Término:</strong>{" "}
-                  {fim
-                    ? formatarData(fim)
-                    : "Aguardando seleção"}
+                  {fim ? formatarData(fim) : "Aguardando seleção"}
                 </p>
               </div>
 
-              {editando && (
-                <div className="mba-campo">
-                  <label htmlFor="mba-status">
-                    Status
-                  </label>
-                  <select
-                    id="mba-status"
-                    name="agendamento_status"
-                    value={form.agendamento_status}
-                    onChange={alterarCampo}
-                  >
-                    <option value="agendado">
-                      Agendado
-                    </option>
-                    <option value="confirmado">
-                      Confirmado
-                    </option>
-                    <option value="concluido">
-                      Concluído
-                    </option>
-                  </select>
-                </div>
-              )}
-
               <div className="mba-campo">
-                <label htmlFor="mba-pagamento">
-                  Forma de Pagamento
-                </label>
+                <label htmlFor="mba-pagamento">Forma de Pagamento</label>
                 <select
                   id="mba-pagamento"
                   name="agendamento_forma_pagamento"
-                  value={
-                    form.agendamento_forma_pagamento
-                  }
+                  value={form.agendamento_forma_pagamento}
                   onChange={alterarCampo}
                 >
-                  <option value="">
-                    Não informado
-                  </option>
+                  <option value="">Não informado</option>
                   <option value="pix">Pix</option>
-                  <option value="dinheiro">
-                    Dinheiro
-                  </option>
-                  <option value="cartao">
-                    Cartão
-                  </option>
+                  <option value="dinheiro">Dinheiro</option>
+                  <option value="cartao">Cartão</option>
                 </select>
               </div>
 
               <div className="mba-campo">
-                <label htmlFor="mba-observacoes">
-                  Observações
-                </label>
+                <label htmlFor="mba-observacoes">Observações</label>
                 <textarea
                   id="mba-observacoes"
                   name="agendamento_observacoes"
@@ -1082,11 +969,7 @@ export default function MeusAgendamentos() {
                 />
               </div>
 
-              {erro && (
-                <div className="mba-alerta mba-erro">
-                  {erro}
-                </div>
-              )}
+              {erro && <div className="mba-alerta mba-erro">{erro}</div>}
 
               <div className="mba-modal-acoes">
                 <button

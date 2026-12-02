@@ -338,7 +338,9 @@
   border-radius: 8px;
   font-family: inherit;
   font-size: 14px;
-  transition: border-color var(--transicao-padrao), box-shadow var(--transicao-padrao);
+  transition:
+    border-color var(--transicao-padrao),
+    box-shadow var(--transicao-padrao);
 }
 
 .mba-campo textarea {
@@ -760,4 +762,29 @@
   .mba-horarios {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
+}
+/* Ações de atendimento */
+.mba-pagina .mba-acoes {
+  flex-wrap: wrap;
+  min-width: 220px;
+}
+.mba-pagina .mba-acoes .mba-btn-confirmar {
+  background: #245b39;
+  color: #fff;
+  border: 1px solid #479665;
+}
+.mba-pagina .mba-acoes .mba-btn-concluir {
+  background: #176b47;
+  color: #fff;
+  border: 1px solid #50ad80;
+}
+.mba-pagina .mba-acoes .mba-btn-confirmar:hover:not(:disabled),
+.mba-pagina .mba-acoes .mba-btn-concluir:hover:not(:disabled) {
+  background: #328455;
+  color: #fff;
+}
+.mba-pagina .mba-acoes .mba-btn-cancelar {
+  color: #fff;
+  background: #a52820;
+  border-color: #cf5148;
 }
