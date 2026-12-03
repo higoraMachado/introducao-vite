@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import './Agendamento.css';
+import './agendamento.css';
+import CheckoutOnline from './CheckoutOnline';
 import logoHope from '../../assets/logo_login.png';
 
 const API_URL = 'http://localhost:3333';
@@ -195,6 +196,7 @@ function extrairHoraBanco(
 ========================================================= */
 
 function AppAgendamento() {
+  const [checkout, setCheckout] = useState(null);
   const navigate =
     useNavigate();
 
@@ -793,8 +795,7 @@ function AppAgendamento() {
           )
           .filter(
             (item) =>
-              item.agendamento_status !==
-              'cancelado'
+              !['cancelado','aguardando_pagamento'].includes(item.agendamento_status)
           )
           .sort(
             (a, b) =>
@@ -1379,7 +1380,7 @@ function AppAgendamento() {
       } else {
         resposta =
           await fetch(
-            `${API_URL}/agendamentos`,
+            `${API_URL}/checkout`,
             {
               method: 'POST',
 
@@ -1414,8 +1415,12 @@ function AppAgendamento() {
         );
       }
 
-      const salvo =
-        dados.dados;
+      if (!eraReagendamento) {
+        setCheckout(dados);
+        setModalConfirmacao(false);
+        return;
+      }
+      const salvo = dados.dados;
 
       const novoAgendamento = {
         id:
@@ -2684,6 +2689,7 @@ function AppAgendamento() {
           MODAL CONFIRMAÇÃO
       =================================================== */}
 
+      {checkout && <CheckoutOnline reserva={checkout} api={API_URL} headers={criarHeaders} onClose={() => {setCheckout(null); carregarHorariosDisponiveis();}} onApproved={() => {setCheckout(null); setHorarioSelecionado(null); carregarAgendamentoCliente(); carregarHorariosDisponiveis();}} />}
       {modalConfirmacao && (
 
         <div
@@ -2845,7 +2851,7 @@ function AppAgendamento() {
                   ? 'Salvando...'
                   : modoReagendamento
                     ? 'Confirmar reagendamento'
-                    : 'Confirmar'}
+                    : 'Continuar para pagamento'}
 
               </button>
 

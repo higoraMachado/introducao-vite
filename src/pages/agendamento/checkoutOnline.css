@@ -1,0 +1,587 @@
+/* ========================================
+   BARBEARIA HOPE - CHECKOUT PREMIUM
+======================================== */
+
+.hope-checkout-overlay {
+    --hope-gold: #d4af67;
+    --hope-gold-light: #ecd19b;
+    --hope-bg: #151515;
+    --hope-card: #202020;
+    --hope-border: #353535;
+    --hope-text: #f5f5f5;
+    --hope-muted: #a0a0a0;
+
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    background: rgba(0, 0, 0, 0.78);
+    backdrop-filter: blur(7px);
+    font-family: inherit;
+}
+
+.hope-checkout,
+.hope-checkout * {
+    box-sizing: border-box;
+}
+
+.hope-checkout {
+    position: relative;
+    width: 100%;
+    max-width: 590px;
+    max-height: 92vh;
+    overflow-y: auto;
+    padding: 32px;
+    border: 1px solid rgba(212, 175, 103, 0.35);
+    border-radius: 24px;
+    background: var(--hope-bg);
+    color: var(--hope-text);
+    box-shadow: 0 24px 80px rgba(0, 0, 0, 0.65);
+    animation: hopeEntrada 0.3s ease;
+    scrollbar-width: thin;
+    scrollbar-color: #655333 #151515;
+}
+
+@keyframes hopeEntrada {
+    from {
+        opacity: 0;
+        transform: translateY(20px) scale(0.98);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+/* CABEÇALHO */
+
+.hope-checkout-header {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 26px;
+}
+
+.hope-header-icon {
+    width: 54px;
+    height: 54px;
+    flex-shrink: 0;
+    display: grid;
+    place-items: center;
+    color: var(--hope-gold);
+    background: rgba(212, 175, 103, 0.10);
+    border: 1px solid rgba(212, 175, 103, 0.15);
+    border-radius: 16px;
+}
+
+.hope-header-text {
+    flex: 1;
+    min-width: 0;
+}
+
+.hope-header-text>span {
+    display: block;
+    color: var(--hope-gold);
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    margin-bottom: 5px;
+}
+
+.hope-header-text h2 {
+    color: var(--hope-text);
+    font-size: 25px;
+    font-weight: 700;
+    line-height: 1.2;
+    margin: 0;
+}
+
+.hope-checkout .hope-checkout-close {
+    width: 36px;
+    height: 36px;
+    flex-shrink: 0;
+    display: grid;
+    place-items: center;
+    padding: 0;
+    border: 1px solid var(--hope-border);
+    border-radius: 50%;
+    background: #252525;
+    color: #bdbdbd;
+    cursor: pointer;
+    transition: 0.2s ease;
+}
+
+.hope-checkout .hope-checkout-close:hover {
+    color: #fff;
+    background: #383838;
+    transform: rotate(90deg);
+}
+
+/* RESUMO DO AGENDAMENTO */
+
+.hope-resumo {
+    padding: 20px;
+    background: linear-gradient(135deg, #252525, #1c1c1c);
+    border: 1px solid var(--hope-border);
+    border-radius: 16px;
+    margin-bottom: 26px;
+}
+
+.hope-resumo-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.hope-resumo-top>div {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.hope-resumo-top span {
+    font-size: 12px;
+    color: var(--hope-muted);
+}
+
+.hope-resumo-top strong {
+    font-size: 15px;
+    color: var(--hope-text);
+}
+
+.hope-resumo-top h3 {
+    margin: 0;
+    color: var(--hope-gold);
+    font-size: 30px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.hope-resumo-status {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 17px;
+    padding-top: 15px;
+    border-top: 1px solid #363636;
+    color: var(--hope-muted);
+    font-size: 12px;
+}
+
+.hope-resumo-status svg {
+    color: var(--hope-gold);
+}
+
+/* TÍTULO DA SEÇÃO */
+
+.hope-section-title {
+    margin-bottom: 20px;
+}
+
+.hope-section-title h3 {
+    margin: 0 0 6px;
+    color: var(--hope-text);
+    font-size: 20px;
+    font-weight: 600;
+}
+
+.hope-section-title p {
+    margin: 0;
+    color: var(--hope-muted);
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+/* FORMAS DE PAGAMENTO */
+
+.hope-metodos {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.hope-group-label {
+    margin: 4px 0 0;
+    color: #999;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1.4px;
+}
+
+.hope-group-label:not(:first-child) {
+    margin-top: 12px;
+}
+
+.hope-checkout .hope-metodo-card {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    width: 100%;
+    min-height: 82px;
+    padding: 14px 16px;
+    text-align: left;
+    background: var(--hope-card);
+    border: 1px solid var(--hope-border);
+    border-radius: 14px;
+    color: var(--hope-text);
+    cursor: pointer;
+    transition: all 0.22s ease;
+}
+
+.hope-checkout .hope-metodo-card:hover {
+    background: #29261f;
+    border-color: #8e7547;
+    transform: translateY(-2px);
+}
+
+.hope-checkout .hope-metodo-card.selecionado {
+    background: rgba(212, 175, 103, 0.09);
+    border-color: var(--hope-gold);
+    box-shadow: 0 0 0 1px rgba(212, 175, 103, 0.1);
+}
+
+.hope-metodo-icon {
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    width: 48px;
+    height: 48px;
+    border-radius: 12px;
+    background: #303030;
+    color: var(--hope-gold);
+    transition: 0.2s ease;
+}
+
+.hope-metodo-card.selecionado .hope-metodo-icon {
+    background: rgba(212, 175, 103, 0.16);
+}
+
+.hope-metodo-info {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.hope-metodo-info strong {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--hope-text);
+}
+
+.hope-metodo-info>span {
+    font-size: 12px;
+    line-height: 1.4;
+    color: var(--hope-muted);
+}
+
+.hope-radio {
+    width: 22px;
+    height: 22px;
+    flex-shrink: 0;
+    display: grid;
+    place-items: center;
+    border: 1.5px solid #606060;
+    border-radius: 50%;
+    color: #171717;
+}
+
+.hope-metodo-card.selecionado .hope-radio {
+    border-color: var(--hope-gold);
+    background: var(--hope-gold);
+}
+
+/* BOTÃO PRINCIPAL */
+
+.hope-checkout .hope-btn-primary {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    width: 100%;
+    min-height: 52px;
+    padding: 15px 20px;
+    margin-top: 24px;
+    border: none;
+    border-radius: 12px;
+    background: linear-gradient(135deg,
+            #e3c17d,
+            #c49a50);
+    color: #171717;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: 0.25s ease;
+}
+
+.hope-checkout .hope-btn-primary:hover:not(:disabled) {
+    background: var(--hope-gold-light);
+    box-shadow: 0 6px 24px rgba(212, 175, 103, 0.18);
+    transform: translateY(-2px);
+}
+
+.hope-checkout button:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+
+.hope-checkout button:focus-visible {
+    outline: 2px solid var(--hope-gold);
+    outline-offset: 3px;
+}
+
+/* ETAPA DO PAGAMENTO */
+
+.hope-payment-content {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+}
+
+.hope-checkout .hope-btn-voltar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    align-self: flex-start;
+    padding: 6px 0;
+    border: none;
+    background: transparent;
+    color: var(--hope-gold);
+    font-size: 12px;
+    cursor: pointer;
+}
+
+.hope-payment-title {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    color: var(--hope-gold);
+}
+
+.hope-payment-title h3 {
+    margin: 0;
+    color: var(--hope-text);
+    font-size: 18px;
+}
+
+.hope-payment-brick {
+    width: 100%;
+    min-width: 0;
+}
+
+/* PAGAMENTO EM DINHEIRO */
+
+.hope-dinheiro {
+    padding: 26px 20px;
+    text-align: center;
+    border: 1px solid var(--hope-border);
+    background: var(--hope-card);
+    border-radius: 16px;
+}
+
+.hope-dinheiro>svg {
+    color: var(--hope-gold);
+    margin-bottom: 12px;
+}
+
+.hope-dinheiro h3 {
+    color: var(--hope-text);
+    margin: 0 0 12px;
+    font-size: 18px;
+}
+
+.hope-dinheiro p {
+    margin: 0;
+    font-size: 13px;
+    color: var(--hope-muted);
+    line-height: 1.7;
+}
+
+/* PAGAMENTO PIX */
+
+.hope-pix-box {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 14px;
+    padding: 24px;
+    text-align: center;
+    border: 1px solid var(--hope-border);
+    border-radius: 16px;
+    background: var(--hope-card);
+}
+
+.hope-pix-box h3 {
+    margin: 0;
+    font-size: 19px;
+    color: var(--hope-text);
+}
+
+.hope-pix-box p {
+    margin: 0;
+    color: var(--hope-muted);
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+.hope-pix-box img {
+    width: 210px;
+    max-width: 100%;
+    height: auto;
+    padding: 12px;
+    background: #fff;
+    border-radius: 14px;
+}
+
+.hope-pix-box textarea {
+    width: 100%;
+    min-height: 70px;
+    padding: 12px;
+    resize: vertical;
+    border: 1px solid var(--hope-border);
+    border-radius: 10px;
+    background: #151515;
+    color: #ddd;
+    font-size: 11px;
+    overflow-wrap: anywhere;
+}
+
+.hope-pix-box .hope-btn-primary {
+    margin-top: 0;
+}
+
+/* STATUS E ERROS */
+
+.hope-status-box {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 16px;
+    background: rgba(212, 175, 103, 0.07);
+    border: 1px solid rgba(212, 175, 103, 0.2);
+    border-radius: 12px;
+    color: var(--hope-gold);
+    font-size: 12px;
+    line-height: 1.6;
+}
+
+.hope-spinner {
+    width: 20px;
+    height: 20px;
+    flex-shrink: 0;
+    border: 2px solid #51452f;
+    border-top-color: var(--hope-gold);
+    border-radius: 50%;
+    animation: hopeGirar 0.8s linear infinite;
+}
+
+@keyframes hopeGirar {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+.hope-erro {
+    margin-top: 16px;
+    padding: 14px;
+    border: 1px solid rgba(239, 68, 68, 0.3);
+    border-radius: 10px;
+    background: rgba(239, 68, 68, 0.08);
+    color: #fca5a5;
+    font-size: 13px;
+}
+
+/* RODAPÉ DE SEGURANÇA */
+
+.hope-checkout-footer {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    margin-top: 24px;
+    padding-top: 20px;
+    border-top: 1px solid #303030;
+}
+
+.hope-checkout-footer>svg {
+    color: var(--hope-gold);
+    flex-shrink: 0;
+}
+
+.hope-checkout-footer strong {
+    display: block;
+    font-size: 12px;
+    font-weight: 600;
+    color: #d5d5d5;
+    margin-bottom: 4px;
+}
+
+.hope-checkout-footer p {
+    margin: 0;
+    color: #999;
+    font-size: 11px;
+    line-height: 1.6;
+}
+
+/* RESPONSIVIDADE */
+
+@media (max-width: 600px) {
+    .hope-checkout-overlay {
+        padding: 12px;
+    }
+
+    .hope-checkout {
+        padding: 22px 18px;
+        border-radius: 20px;
+        max-height: 94dvh;
+    }
+
+    .hope-header-text h2 {
+        font-size: 20px;
+    }
+
+    .hope-header-icon {
+        width: 44px;
+        height: 44px;
+    }
+
+    .hope-resumo {
+        padding: 16px;
+    }
+
+    .hope-resumo-top h3 {
+        font-size: 25px;
+    }
+
+    .hope-checkout .hope-metodo-card {
+        padding: 12px;
+        gap: 10px;
+    }
+
+    .hope-metodo-icon {
+        width: 42px;
+        height: 42px;
+    }
+
+    .hope-metodo-info strong {
+        font-size: 13px;
+    }
+
+    .hope-metodo-info>span {
+        font-size: 11px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+    .hope-checkout,
+    .hope-checkout * {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+    }
+}
