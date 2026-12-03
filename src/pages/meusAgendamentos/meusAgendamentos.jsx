@@ -1,3 +1,4 @@
+import Swal from "sweetalert2";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import logoHope from "../../assets/logo_login.png";
@@ -527,21 +528,22 @@ export default function MeusAgendamentos() {
   async function alterarStatus(item, status) {
     if (salvando) return;
     const concluir = status === "concluido";
-    if (
-      !window.confirm(
-        concluir
-          ? "Confirma que o serviço foi realizado?"
-          : "Deseja confirmar este agendamento?",
-      )
-    )
-      return;
+    const dinheiro = concluir && item.checkout_estado === "presencial";
+    const confirmacao = await Swal.fire({
+      title: dinheiro ? 'Confirmar recebimento?' : concluir ? 'Concluir atendimento?' : 'Confirmar agendamento?',
+      text: dinheiro ? `Confirme que realizou o serviço e recebeu ${Number(item.valor_original).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })} em dinheiro.` : 'Confirme a atualização do atendimento.',
+      icon: 'question', background: '#1b1b1b', color: '#fff', iconColor: '#d4af67',
+      showCancelButton: true, confirmButtonText: dinheiro ? 'Receber e concluir' : 'Confirmar', cancelButtonText: 'Cancelar',
+      confirmButtonColor: '#a17b35', focusCancel: true
+    });
+    if (!confirmacao.isConfirmed) return;
     setSalvando(true);
     setErro("");
     setSucesso("");
     try {
       await requisicao(`/agendamentos/${item.agendamento_id}`, {
         method: "PUT",
-        body: JSON.stringify({ agendamento_status: status }),
+        body: JSON.stringify({ agendamento_status: status, ...(dinheiro ? { recebimento_confirmado: true } : {}) }),
       });
       await carregar();
       setSucesso(
@@ -722,7 +724,7 @@ export default function MeusAgendamentos() {
                       <tr key={item.agendamento_id}>
                         <td>#{item.agendamento_id}</td>
                         <td>{item.usuario_nome || "-"}</td>
-                        <td>{item.servico_nome || "-"}</td>
+                        <td>{item.servico_nome || "-"}<br /><small>{item.agendamento_forma_pagamento || "Forma não informada"} · {item.pagamento_recebido ? "Pago" : "Pendente"}</small></td>
                         <td>{formatarData(item.agendamento_dt_hr_inicio)}</td>
                         <td>{formatarData(item.agendamento_dt_hr_fim)}</td>
                         <td>
@@ -739,28 +741,28 @@ export default function MeusAgendamentos() {
                           <div className="mba-acoes">
                             {statusNormalizado(item.agendamento_status) ===
                               "agendado" && (
-                              <button
-                                type="button"
-                                className="mba-btn mba-btn-confirmar"
-                                disabled={salvando}
-                                onClick={() =>
-                                  alterarStatus(item, "confirmado")
-                                }
-                              >
-                                ✓ Confirmar
-                              </button>
-                            )}
+                                <button
+                                  type="button"
+                                  className="mba-btn mba-btn-confirmar"
+                                  disabled={salvando}
+                                  onClick={() =>
+                                    alterarStatus(item, "confirmado")
+                                  }
+                                >
+                                  ✓ Confirmar
+                                </button>
+                              )}
                             {statusNormalizado(item.agendamento_status) ===
                               "confirmado" && (
-                              <button
-                                type="button"
-                                className="mba-btn mba-btn-concluir"
-                                disabled={salvando}
-                                onClick={() => alterarStatus(item, "concluido")}
-                              >
-                                ✓ Concluir serviço
-                              </button>
-                            )}
+                                <button
+                                  type="button"
+                                  className="mba-btn mba-btn-concluir"
+                                  disabled={salvando}
+                                  onClick={() => alterarStatus(item, "concluido")}
+                                >
+                                  {item.checkout_estado === "presencial" ? "Receber e concluir" : "✓ Concluir serviço"}
+                                </button>
+                              )}
                             <button
                               type="button"
                               className="mba-btn mba-btn-editar"
