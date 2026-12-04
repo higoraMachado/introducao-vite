@@ -1,3 +1,4 @@
+import PainelBI from "../../components/bi/PainelBI";
 import { useEffect, useState } from 'react';
 import './Estoque.css';
 import logoHope from '../../assets/logo_login.png';
@@ -1307,7 +1308,8 @@ useEffect(() => {
 
       )}
 
-    </main>
+    <PainelBI pagina="produtos" />
+        </main>
   );
 }
 

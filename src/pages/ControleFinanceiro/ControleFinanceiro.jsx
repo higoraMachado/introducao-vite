@@ -1,3 +1,4 @@
+import PainelBI from "../../components/bi/PainelBI";
 import { useEffect, useMemo, useState } from 'react';
 import {
   ResponsiveContainer,
@@ -1091,7 +1092,8 @@ function ControleFinanceiro() {
           </div>
         </section>
       </section>
-    </main>
+    <PainelBI pagina="financeiro" />
+        </main>
   );
 }
 
