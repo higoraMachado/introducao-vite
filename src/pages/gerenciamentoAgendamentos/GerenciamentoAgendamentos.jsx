@@ -1,3 +1,4 @@
+import PainelBI from "../../components/bi/PainelBI";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
@@ -1201,7 +1202,8 @@ export default function GerenciamentoAgendamentos() {
             </div>
           )}
         </section>
-      </main>
+      <PainelBI pagina="agendamentos" />
+        </main>
 
       {/* MODAL */}
 

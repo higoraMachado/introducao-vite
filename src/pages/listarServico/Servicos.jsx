@@ -1,3 +1,4 @@
+import PainelBI from "../../components/bi/PainelBI";
 
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
@@ -790,7 +791,8 @@ function Servicos() {
         </div>
       )}
 
-    </main>
+    <PainelBI pagina="servicos" />
+        </main>
   );
 }
 

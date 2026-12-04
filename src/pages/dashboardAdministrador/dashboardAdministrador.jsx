@@ -1,3 +1,4 @@
+import PainelBI from "../../components/bi/PainelBI";
 
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
@@ -447,6 +448,7 @@ function DashboardAdministrador() {
               </div>
             </div>
           </section>
+        <PainelBI pagina="dashboard" />
         </main>
       </div>
     </div>

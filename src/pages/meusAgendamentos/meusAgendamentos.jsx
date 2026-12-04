@@ -103,7 +103,7 @@ function statusNormalizado(valor) {
 }
 
 function statusFinalizado(valor) {
-  return ["cancelado", "cancelada", "concluido", "concluído"].includes(
+  return ["cancelado", "cancelada", "concluido", "concluído", "nao_compareceu"].includes(
     statusNormalizado(valor),
   );
 }
@@ -113,6 +113,7 @@ function tituloStatus(valor) {
     agendado: "Agendado",
     confirmado: "Confirmado",
     concluido: "Concluído",
+    nao_compareceu: "Não compareceu",
     concluído: "Concluído",
     cancelado: "Cancelado",
     cancelada: "Cancelado",
@@ -530,7 +531,7 @@ export default function MeusAgendamentos() {
     const concluir = status === "concluido";
     const dinheiro = concluir && item.checkout_estado === "presencial";
     const confirmacao = await Swal.fire({
-      title: dinheiro ? 'Confirmar recebimento?' : concluir ? 'Concluir atendimento?' : 'Confirmar agendamento?',
+      title: status === 'nao_compareceu' ? 'Registrar ausência?' : dinheiro ? 'Confirmar recebimento?' : concluir ? 'Concluir atendimento?' : 'Confirmar agendamento?',
       text: dinheiro ? `Confirme que realizou o serviço e recebeu ${Number(item.valor_original).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })} em dinheiro.` : 'Confirme a atualização do atendimento.',
       icon: 'question', background: '#1b1b1b', color: '#fff', iconColor: '#d4af67',
       showCancelButton: true, confirmButtonText: dinheiro ? 'Receber e concluir' : 'Confirmar', cancelButtonText: 'Cancelar',
@@ -547,7 +548,7 @@ export default function MeusAgendamentos() {
       });
       await carregar();
       setSucesso(
-        concluir ? "Serviço concluído com sucesso!" : "Agendamento confirmado!",
+        status === "nao_compareceu" ? "Ausência registrada!" : concluir ? "Serviço concluído com sucesso!" : "Agendamento confirmado!",
       );
     } catch (e) {
       setErro(e.message);
@@ -679,6 +680,7 @@ export default function MeusAgendamentos() {
                 <option value="agendado">Agendado</option>
                 <option value="confirmado">Confirmado</option>
                 <option value="concluido">Concluído</option>
+                <option value="nao_compareceu">Não compareceu</option>
                 <option value="cancelado">Cancelado</option>
               </select>
             </div>
@@ -763,6 +765,9 @@ export default function MeusAgendamentos() {
                                   {item.checkout_estado === "presencial" ? "Receber e concluir" : "✓ Concluir serviço"}
                                 </button>
                               )}
+                            {statusNormalizado(item.agendamento_status) === "confirmado" && (
+                              <button type="button" className="mba-btn mba-btn-cancelar" disabled={salvando} onClick={() => alterarStatus(item, "nao_compareceu")}>Não compareceu</button>
+                            )}
                             <button
                               type="button"
                               className="mba-btn mba-btn-editar"
