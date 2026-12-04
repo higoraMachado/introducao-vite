@@ -5,9 +5,22 @@ import logoHope from "../../assets/logo_login.png";
 
 const API_URL = "http://localhost:3333";
 
-/* =========================================================
-   COMPONENTE
-========================================================= */
+function linkWhatsApp(telefone) {
+  let numero = String(telefone ?? "").replace(/\D/g, "");
+
+  if (numero.length === 10 || numero.length === 11) {
+    numero = `55${numero}`;
+  }
+
+  if (!/^55[1-9]\d{9,10}$/.test(numero)) {
+    return null;
+  }
+
+  const mensagem =
+    "Olá! Tenho um agendamento com você na Barbearia Hope e gostaria de tirar uma dúvida.";
+
+  return `https://wa.me/${numero}?text=${encodeURIComponent(mensagem)}`;
+}
 
 function Dashboard() {
   const navigate = useNavigate();
@@ -23,17 +36,9 @@ function Dashboard() {
   const [erro, setErro] = useState("");
   const [erroServicos, setErroServicos] = useState("");
 
-  /* =======================================================
-     PEGAR TOKEN
-  ======================================================= */
-
   function pegarToken() {
     return localStorage.getItem("token");
   }
-
-  /* =======================================================
-     PEGAR USUÁRIO SALVO
-  ======================================================= */
 
   function pegarUsuarioSalvo() {
     try {
@@ -45,15 +50,14 @@ function Dashboard() {
 
       return JSON.parse(usuarioSalvo);
     } catch (error) {
-      console.error("Erro ao ler usuário do localStorage:", error);
+      console.error(
+        "Erro ao ler usuário do localStorage:",
+        error
+      );
 
       return null;
     }
   }
-
-  /* =======================================================
-     REQUISIÇÃO API
-  ======================================================= */
 
   async function requisicaoAPI(caminho, opcoes = {}) {
     const token = pegarToken();
@@ -98,18 +102,14 @@ function Dashboard() {
     if (!resposta.ok) {
       throw new Error(
         dados?.mensagem ||
-        dados?.message ||
-        dados?.erro ||
-        "Erro ao comunicar com a API.",
+          dados?.message ||
+          dados?.erro ||
+          "Erro ao comunicar com a API."
       );
     }
 
     return dados;
   }
-
-  /* =======================================================
-     FORMATAR DATA
-  ======================================================= */
 
   function formatarData(data) {
     if (!data) {
@@ -135,10 +135,6 @@ function Dashboard() {
     return `${dia}/${mes}/${ano}`;
   }
 
-  /* =======================================================
-     EXTRAIR HORÁRIO
-  ======================================================= */
-
   function extrairHorario(dataHora) {
     if (!dataHora) {
       return "";
@@ -157,12 +153,12 @@ function Dashboard() {
     return "";
   }
 
-  /* =======================================================
-     FORMATAR VALOR
-  ======================================================= */
-
   function formatarValor(valor) {
-    if (valor === null || valor === undefined || valor === "") {
+    if (
+      valor === null ||
+      valor === undefined ||
+      valor === ""
+    ) {
       return "Não informado";
     }
 
@@ -178,33 +174,26 @@ function Dashboard() {
     });
   }
 
-  /* =======================================================
-     PEGAR DATA DO AGENDAMENTO
-  ======================================================= */
-
   function pegarDataAgendamento(item) {
     return item.agendamento_dt_hr_inicio || item.data || "";
   }
 
-  /* =======================================================
-     PEGAR ID DO CLIENTE
-  ======================================================= */
-
   function pegarUsuarioId(usuarioAtual) {
-    return Number(usuarioAtual?.usuario_id || usuarioAtual?.id || 0);
+    return Number(
+      usuarioAtual?.usuario_id ||
+        usuarioAtual?.id ||
+        0
+    );
   }
-
-  /* =======================================================
-     PEGAR NOME DO SERVIÇO
-  ======================================================= */
 
   function pegarNomeServico(item) {
-    return item.servico_nome || item.nome_servico || item.servico || "Serviço";
+    return (
+      item.servico_nome ||
+      item.nome_servico ||
+      item.servico ||
+      "Serviço"
+    );
   }
-
-  /* =======================================================
-     PEGAR NOME DO BARBEIRO
-  ======================================================= */
 
   function pegarNomeBarbeiro(item) {
     return (
@@ -216,61 +205,55 @@ function Dashboard() {
     );
   }
 
-  /* =======================================================
-     PEGAR VALOR
-  ======================================================= */
-
   function pegarValor(item) {
-    return item.servico_preco ?? item.valor ?? item.preco ?? null;
+    return (
+      item.servico_preco ??
+      item.valor ??
+      item.preco ??
+      null
+    );
   }
-
-  /* =======================================================
-     IDENTIFICAR AGENDAMENTO DO CLIENTE
-  ======================================================= */
 
   function pertenceAoCliente(item, usuarioId) {
     const idCliente = Number(
-      item.usuario_id || item.cliente_id || item.usuario_cliente_id || 0,
+      item.usuario_id ||
+        item.cliente_id ||
+        item.usuario_cliente_id ||
+        0
     );
 
     return idCliente === usuarioId;
   }
 
-  /* =======================================================
-     IDENTIFICAR STATUS
-  ======================================================= */
-
   function pegarStatus(item) {
-    return String(item.agendamento_status || item.status || "")
+    return String(
+      item.agendamento_status ||
+        item.status ||
+        ""
+    )
       .trim()
       .toLowerCase()
       .normalize("NFD")
       .replace(/[\u0300-\u036f]/g, "");
   }
 
-  /* =======================================================
-     IDENTIFICAR CANCELADO
-  ======================================================= */
-
   function estaCancelado(item) {
     const status = pegarStatus(item);
 
-    return status === "cancelado" || status === "cancelada";
+    return (
+      status === "cancelado" ||
+      status === "cancelada"
+    );
   }
-
-  /* =======================================================
-     IDENTIFICAR CONCLUÍDO
-  ======================================================= */
 
   function estaConcluido(item) {
     const status = pegarStatus(item);
 
-    return status === "concluido" || status === "finalizado";
+    return (
+      status === "concluido" ||
+      status === "finalizado"
+    );
   }
-
-  /* =======================================================
-     FORMATAR AGENDAMENTO
-  ======================================================= */
 
   function formatarAgendamento(item) {
     const dataHora = pegarDataAgendamento(item);
@@ -288,17 +271,18 @@ function Dashboard() {
 
       barbeiro: pegarNomeBarbeiro(item),
 
+      whatsapp: linkWhatsApp(item.barbeiro_telefone),
+
       valor: pegarValor(item),
 
-      status: item.agendamento_status || item.status || "Não informado",
+      status:
+        item.agendamento_status ||
+        item.status ||
+        "Não informado",
 
       original: item,
     };
   }
-
-  /* =======================================================
-     CARREGAR PERFIL
-  ======================================================= */
 
   async function carregarPerfil() {
     const usuarioLocal = pegarUsuarioSalvo();
@@ -308,7 +292,9 @@ function Dashboard() {
     }
 
     try {
-      const resposta = await requisicaoAPI("/usuarios/perfil");
+      const resposta = await requisicaoAPI(
+        "/usuarios/perfil"
+      );
 
       if (resposta?.dados) {
         const usuarioAPI = {
@@ -318,12 +304,18 @@ function Dashboard() {
 
         setUsuario(usuarioAPI);
 
-        localStorage.setItem("usuario", JSON.stringify(usuarioAPI));
+        localStorage.setItem(
+          "usuario",
+          JSON.stringify(usuarioAPI)
+        );
 
         return usuarioAPI;
       }
     } catch (error) {
-      console.error("Erro ao carregar perfil:", error);
+      console.error(
+        "Erro ao carregar perfil:",
+        error
+      );
 
       if (usuarioLocal && pegarToken()) {
         return usuarioLocal;
@@ -335,10 +327,6 @@ function Dashboard() {
     return usuarioLocal;
   }
 
-  /* =======================================================
-     CARREGAR AGENDAMENTOS
-  ======================================================= */
-
   async function carregarAgendamentos(usuarioAtual) {
     const usuarioId = pegarUsuarioId(usuarioAtual);
 
@@ -348,24 +336,30 @@ function Dashboard() {
       return;
     }
 
-    const resposta = await requisicaoAPI("/agendamentos");
-
-    const lista = Array.isArray(resposta?.dados) ? resposta.dados : [];
-
-    const meusAgendamentos = lista.filter((item) =>
-      pertenceAoCliente(item, usuarioId),
+    const resposta = await requisicaoAPI(
+      "/agendamentos"
     );
 
-    /* =====================================================
-       PRÓXIMO AGENDAMENTO
-    ===================================================== */
+    const lista = Array.isArray(resposta?.dados)
+      ? resposta.dados
+      : [];
+
+    const meusAgendamentos = lista.filter((item) =>
+      pertenceAoCliente(item, usuarioId)
+    );
 
     const agora = new Date();
 
     const futuros = meusAgendamentos
-      .filter((item) => !estaCancelado(item) && !estaConcluido(item))
+      .filter(
+        (item) =>
+          !estaCancelado(item) &&
+          !estaConcluido(item)
+      )
       .filter((item) => {
-        const data = new Date(pegarDataAgendamento(item));
+        const data = new Date(
+          pegarDataAgendamento(item)
+        );
 
         if (Number.isNaN(data.getTime())) {
           return false;
@@ -375,25 +369,29 @@ function Dashboard() {
       })
       .sort((a, b) => {
         return (
-          new Date(pegarDataAgendamento(a)) - new Date(pegarDataAgendamento(b))
+          new Date(pegarDataAgendamento(a)) -
+          new Date(pegarDataAgendamento(b))
         );
       });
 
     if (futuros.length > 0) {
-      setAgendamento(formatarAgendamento(futuros[0]));
+      setAgendamento(
+        formatarAgendamento(futuros[0])
+      );
     } else {
       setAgendamento(null);
     }
 
-    /* =====================================================
-       HISTÓRICO
-    ===================================================== */
-
     const anteriores = meusAgendamentos
-      .filter((item) => !estaCancelado(item) && estaConcluido(item))
+      .filter(
+        (item) =>
+          !estaCancelado(item) &&
+          estaConcluido(item)
+      )
       .sort((a, b) => {
         return (
-          new Date(pegarDataAgendamento(b)) - new Date(pegarDataAgendamento(a))
+          new Date(pegarDataAgendamento(b)) -
+          new Date(pegarDataAgendamento(a))
         );
       })
       .map(formatarAgendamento);
@@ -401,40 +399,41 @@ function Dashboard() {
     setHistorico(anteriores);
   }
 
-  /* =======================================================
-     CARREGAR SERVIÇOS DA API
-  ======================================================= */
-
   async function carregarServicos() {
     try {
       setCarregandoServicos(true);
       setErroServicos("");
 
-      const resposta = await requisicaoAPI("/servicos");
+      const resposta = await requisicaoAPI(
+        "/servicos"
+      );
 
-      const lista = Array.isArray(resposta?.dados) ? resposta.dados : [];
+      const lista = Array.isArray(resposta?.dados)
+        ? resposta.dados
+        : [];
 
       const servicosAtivos = lista.filter(
-        (servico) => Number(servico.servico_ativo) === 1,
+        (servico) =>
+          Number(servico.servico_ativo) === 1
       );
 
       setServicos(servicosAtivos);
     } catch (error) {
-      console.error("Erro ao carregar serviços:", error);
+      console.error(
+        "Erro ao carregar serviços:",
+        error
+      );
 
       setServicos([]);
 
       setErroServicos(
-        error?.message || "Não foi possível carregar os serviços.",
+        error?.message ||
+          "Não foi possível carregar os serviços."
       );
     } finally {
       setCarregandoServicos(false);
     }
   }
-
-  /* =======================================================
-     CARREGAR DASHBOARD
-  ======================================================= */
 
   async function carregarDashboard() {
     try {
@@ -454,7 +453,9 @@ function Dashboard() {
       const usuarioAtual = await carregarPerfil();
 
       if (!usuarioAtual) {
-        throw new Error("Não foi possível identificar o usuário.");
+        throw new Error(
+          "Não foi possível identificar o usuário."
+        );
       }
 
       await Promise.all([
@@ -462,25 +463,23 @@ function Dashboard() {
         carregarServicos(),
       ]);
     } catch (error) {
-      console.error("Erro ao carregar dashboard:", error);
+      console.error(
+        "Erro ao carregar dashboard:",
+        error
+      );
 
-      setErro(error?.message || "Erro ao carregar o dashboard.");
+      setErro(
+        error?.message ||
+          "Erro ao carregar o dashboard."
+      );
     } finally {
       setCarregando(false);
     }
   }
 
-  /* =======================================================
-     INICIALIZAÇÃO
-  ======================================================= */
-
   useEffect(() => {
     carregarDashboard();
   }, []);
-
-  /* =======================================================
-     NAVEGAÇÃO
-  ======================================================= */
 
   function irParaAgendamento() {
     navigate("/agendamento");
@@ -490,23 +489,22 @@ function Dashboard() {
     navigate("/perfil");
   }
 
-  /* =======================================================
-     NOME DO USUÁRIO
-  ======================================================= */
-
-  const nomeUsuario = usuario?.usuario_nome || usuario?.nome || "Cliente";
-
-  /* =======================================================
-     TELA
-  ======================================================= */
+  const nomeUsuario =
+    usuario?.usuario_nome ||
+    usuario?.nome ||
+    "Cliente";
 
   return (
     <main className="dashboard-page">
-      {/* HEADER */}
+
+      {/* CABEÇALHO */}
 
       <header className="dashboard-header">
         <div className="dashboard-logo">
-          <img src={logoHope} alt="Hope Barbearia" />
+          <img
+            src={logoHope}
+            alt="Hope Barbearia"
+          />
         </div>
 
         <div className="dashboard-title">
@@ -515,7 +513,10 @@ function Dashboard() {
           <p>Bem-vindo à Hope Barbearia</p>
         </div>
 
-        <button className="dashboard-user" onClick={irParaPerfil}>
+        <button
+          className="dashboard-user"
+          onClick={irParaPerfil}
+        >
           <div className="user-avatar">
             {nomeUsuario.charAt(0).toUpperCase()}
           </div>
@@ -528,28 +529,33 @@ function Dashboard() {
         </button>
       </header>
 
-      {/* CONTEÚDO */}
-
       <section className="dashboard-content">
+
         {/* SAUDAÇÃO */}
 
         <div className="dashboard-heading">
           <div>
-            <span className="heading-label">ÁREA DO CLIENTE</span>
+            <span className="heading-label">
+              ÁREA DO CLIENTE
+            </span>
 
             <h2>Olá, {nomeUsuario}!</h2>
 
             <p>
-              Confira seus próximos atendimentos e o histórico da sua conta.
+              Confira seus próximos atendimentos e
+              o histórico da sua conta.
             </p>
           </div>
 
-          <button className="btn-agendar" onClick={irParaAgendamento}>
+          <button
+            className="btn-agendar"
+            onClick={irParaAgendamento}
+          >
             + Agendar Horário
           </button>
         </div>
 
-        {/* ERRO */}
+        {/* MENSAGEM DE ERRO */}
 
         {erro && (
           <section className="dashboard-card">
@@ -557,12 +563,18 @@ function Dashboard() {
               <span>⚠</span>
 
               <div>
-                <strong>Não foi possível carregar todos os dados</strong>
+                <strong>
+                  Não foi possível carregar todos
+                  os dados
+                </strong>
 
                 <p>{erro}</p>
               </div>
 
-              <button className="btn-small" onClick={carregarDashboard}>
+              <button
+                className="btn-small"
+                onClick={carregarDashboard}
+              >
                 Tentar novamente
               </button>
             </div>
@@ -574,13 +586,17 @@ function Dashboard() {
         <section className="dashboard-card next-card">
           <div className="card-header">
             <div>
-              <span className="card-label">PRÓXIMO AGENDAMENTO</span>
+              <span className="card-label">
+                PRÓXIMO AGENDAMENTO
+              </span>
 
               <h3>Seu próximo corte</h3>
             </div>
 
             <div className="card-icon">
-              {agendamento && !carregando ? agendamento.status : "Agenda"}
+              {agendamento && !carregando
+                ? agendamento.status
+                : "Agenda"}
             </div>
           </div>
 
@@ -596,13 +612,21 @@ function Dashboard() {
             </div>
           ) : agendamento ? (
             <div className="next-content">
+
+              {/* DATA E HORÁRIO */}
+
               <div className="appointment-date">
-                <div className="date-icon">📅</div>
+                <div className="date-icon">
+                  📅
+                </div>
 
                 <div>
                   <small>Data e horário</small>
 
-                  <strong>{agendamento.data || "Data não informada"}</strong>
+                  <strong>
+                    {agendamento.data ||
+                      "Data não informada"}
+                  </strong>
 
                   <span>
                     {agendamento.horario
@@ -613,22 +637,68 @@ function Dashboard() {
               </div>
 
               <div className="appointment-info">
+
+                {/* SERVIÇO */}
+
                 <div>
                   <small>✂ Serviço</small>
 
-                  <strong>{agendamento.servico}</strong>
+                  <strong>
+                    {agendamento.servico}
+                  </strong>
                 </div>
+
+                {/* BARBEIRO E WHATSAPP */}
 
                 <div>
                   <small>♙ Barbeiro</small>
 
-                  <strong>{agendamento.barbeiro}</strong>
+                  <strong className="hope-barber-contact">
+                    {agendamento.barbeiro}
+
+                    {agendamento.whatsapp && (
+                      <a
+                        className="hope-whatsapp"
+                        href={agendamento.whatsapp}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        title="Conversar com o barbeiro pelo WhatsApp"
+                        aria-label="Conversar com o barbeiro pelo WhatsApp"
+                      >
+                        <svg
+                          viewBox="0 0 24 24"
+                          width="22"
+                          height="22"
+                          fill="none"
+                          aria-hidden="true"
+                        >
+                          <path
+                            d="M20.5 11.8a8.5 8.5 0 0 1-12.7 7.4L3 20.5l1.3-4.7A8.5 8.5 0 1 1 20.5 11.8Z"
+                            stroke="currentColor"
+                            strokeWidth="1.8"
+                            strokeLinejoin="round"
+                          />
+
+                          <path
+                            d="M8 7.5c-.7 0-1.3.8-1.3 1.8 0 3.1 4.2 7.1 7.3 7.1 1 0 1.8-.6 1.8-1.4l-2.5-1.5-1 1c-1.5-.6-2.6-1.7-3.2-3.2l1-1L8.8 7.5Z"
+                            fill="currentColor"
+                          />
+                        </svg>
+                      </a>
+                    )}
+                  </strong>
                 </div>
+
+                {/* VALOR */}
 
                 <div>
                   <small>R$ Valor</small>
 
-                  <strong>{formatarValor(agendamento.valor)}</strong>
+                  <strong>
+                    {formatarValor(
+                      agendamento.valor
+                    )}
+                  </strong>
                 </div>
               </div>
             </div>
@@ -637,33 +707,50 @@ function Dashboard() {
               <span>✂</span>
 
               <div>
-                <strong>Nenhum agendamento encontrado</strong>
+                <strong>
+                  Nenhum agendamento encontrado
+                </strong>
 
-                <p>Agende seu próximo corte e mantenha seu visual em dia.</p>
+                <p>
+                  Agende seu próximo corte e
+                  mantenha seu visual em dia.
+                </p>
               </div>
 
-              <button className="btn-small" onClick={irParaAgendamento}>
+              <button
+                className="btn-small"
+                onClick={irParaAgendamento}
+              >
                 Agendar agora
               </button>
             </div>
           )}
         </section>
 
-        {/* GRID */}
+        {/* HISTÓRICO E SERVIÇOS */}
 
         <div className="dashboard-grid">
+
           {/* HISTÓRICO */}
 
           <section className="dashboard-card history-card">
             <div className="section-header">
               <div>
-                <span className="card-label">HISTÓRICO</span>
+                <span className="card-label">
+                  HISTÓRICO
+                </span>
 
                 <h3>Histórico de cortes</h3>
               </div>
 
-              <button className="view-all" type="button">
-                {historico.length} {historico.length === 1 ? "corte" : "cortes"}
+              <button
+                className="view-all"
+                type="button"
+              >
+                {historico.length}{" "}
+                {historico.length === 1
+                  ? "corte"
+                  : "cortes"}
               </button>
             </div>
 
@@ -673,7 +760,9 @@ function Dashboard() {
                   <span>⏳</span>
 
                   <div>
-                    <strong>Carregando histórico...</strong>
+                    <strong>
+                      Carregando histórico...
+                    </strong>
                   </div>
                 </div>
               ) : historico.length === 0 ? (
@@ -681,31 +770,47 @@ function Dashboard() {
                   <span>✂</span>
 
                   <div>
-                    <strong>Nenhum corte no histórico</strong>
+                    <strong>
+                      Nenhum corte no histórico
+                    </strong>
 
-                    <p>Seus atendimentos realizados aparecerão aqui.</p>
+                    <p>
+                      Seus atendimentos realizados
+                      aparecerão aqui.
+                    </p>
                   </div>
                 </div>
               ) : (
-                historico.slice(0, 5).map((corte) => (
-                  <div className="history-item" key={corte.id}>
-                    <div className="history-icon">✂</div>
+                historico
+                  .slice(0, 5)
+                  .map((corte) => (
+                    <div
+                      className="history-item"
+                      key={corte.id}
+                    >
+                      <div className="history-icon">
+                        ✂
+                      </div>
 
-                    <div className="history-main">
-                      <strong>{corte.servico}</strong>
+                      <div className="history-main">
+                        <strong>
+                          {corte.servico}
+                        </strong>
 
-                      <span>
-                        {corte.data}
-                        {" · "}
-                        {corte.barbeiro}
-                      </span>
+                        <span>
+                          {corte.data}
+                          {" · "}
+                          {corte.barbeiro}
+                        </span>
+                      </div>
+
+                      <strong className="history-price">
+                        {formatarValor(
+                          corte.valor
+                        )}
+                      </strong>
                     </div>
-
-                    <strong className="history-price">
-                      {formatarValor(corte.valor)}
-                    </strong>
-                  </div>
-                ))
+                  ))
               )}
             </div>
           </section>
@@ -715,7 +820,9 @@ function Dashboard() {
           <section className="dashboard-card promotions-card">
             <div className="section-header">
               <div>
-                <span className="card-label">NOSSOS SERVIÇOS</span>
+                <span className="card-label">
+                  NOSSOS SERVIÇOS
+                </span>
 
                 <h3>Serviços disponíveis</h3>
               </div>
@@ -727,7 +834,9 @@ function Dashboard() {
                   <span>⏳</span>
 
                   <div>
-                    <strong>Carregando serviços...</strong>
+                    <strong>
+                      Carregando serviços...
+                    </strong>
                   </div>
                 </div>
               ) : erroServicos ? (
@@ -735,12 +844,17 @@ function Dashboard() {
                   <span>⚠</span>
 
                   <div>
-                    <strong>Erro ao carregar serviços</strong>
+                    <strong>
+                      Erro ao carregar serviços
+                    </strong>
 
                     <p>{erroServicos}</p>
                   </div>
 
-                  <button className="btn-small" onClick={carregarServicos}>
+                  <button
+                    className="btn-small"
+                    onClick={carregarServicos}
+                  >
                     Tentar novamente
                   </button>
                 </div>
@@ -749,26 +863,44 @@ function Dashboard() {
                   <span>✂</span>
 
                   <div>
-                    <strong>Nenhum serviço disponível</strong>
+                    <strong>
+                      Nenhum serviço disponível
+                    </strong>
 
-                    <p>Novos serviços aparecerão aqui.</p>
+                    <p>
+                      Novos serviços aparecerão
+                      aqui.
+                    </p>
                   </div>
                 </div>
               ) : (
                 servicos.map((servico) => (
-                  <div className="promotion-item" key={servico.servico_id}>
+                  <div
+                    className="promotion-item"
+                    key={servico.servico_id}
+                  >
                     <div className="promotion-content">
-                      <span className="promotion-tag">DISPONÍVEL</span>
+                      <span className="promotion-tag">
+                        DISPONÍVEL
+                      </span>
 
-                      <h4>{servico.servico_nome}</h4>
+                      <h4>
+                        {servico.servico_nome}
+                      </h4>
 
                       {servico.servico_descricao && (
-                        <p>{servico.servico_descricao}</p>
+                        <p>
+                          {servico.servico_descricao}
+                        </p>
                       )}
                     </div>
 
                     <div className="promotion-price">
-                      <strong>{formatarValor(servico.servico_preco)}</strong>
+                      <strong>
+                        {formatarValor(
+                          servico.servico_preco
+                        )}
+                      </strong>
                     </div>
                   </div>
                 ))
@@ -786,15 +918,30 @@ function Dashboard() {
             <div>
               <strong>Agendar horário</strong>
 
-              <small>Escolha seu próximo atendimento</small>
+              <small>
+                Escolha seu próximo atendimento
+              </small>
             </div>
 
             <b>›</b>
           </button>
 
-          <button type="button" onClick={() => navigate("/meusAgendamentosCliente")}>
+          <button
+            type="button"
+            onClick={() =>
+              navigate("/meusAgendamentosCliente")
+            }
+          >
             <span>📋</span>
-            <div><strong>Meus agendamentos</strong><small>Consulte e gerencie suas reservas</small></div>
+
+            <div>
+              <strong>Meus agendamentos</strong>
+
+              <small>
+                Consulte e gerencie suas reservas
+              </small>
+            </div>
+
             <b>›</b>
           </button>
         </section>
