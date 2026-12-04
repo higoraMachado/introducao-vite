@@ -13,6 +13,7 @@ import Perfil from "./pages/perfil/Perfil";
 // Cliente
 import Dashboard from "./pages/dashboardCliente/Dashboard";
 import Agendamento from "./pages/agendamento";
+import MeusAgendamentosCliente from "./pages/meusAgendamentosCliente/meusAgendamentosClientes";
 
 // Barbeiro
 import DashboardBarbeiro from "./pages/dashboardBarbeiro/dashboardBarbeiro";
@@ -103,6 +104,14 @@ function App() {
         element={
           <ProtectedRoute tiposPermitidos={[3]}>
             <Agendamento />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/meusAgendamentosCliente"
+        element={
+          <ProtectedRoute tiposPermitidos={[3]}>
+            <MeusAgendamentosCliente />
           </ProtectedRoute>
         }
       />

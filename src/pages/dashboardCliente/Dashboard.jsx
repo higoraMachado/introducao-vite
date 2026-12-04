@@ -98,9 +98,9 @@ function Dashboard() {
     if (!resposta.ok) {
       throw new Error(
         dados?.mensagem ||
-          dados?.message ||
-          dados?.erro ||
-          "Erro ao comunicar com a API.",
+        dados?.message ||
+        dados?.erro ||
+        "Erro ao comunicar com a API.",
       );
     }
 
@@ -792,45 +792,9 @@ function Dashboard() {
             <b>›</b>
           </button>
 
-          <button
-            type="button"
-            onClick={() => {
-              const elemento = document.querySelector(".history-card");
-
-              elemento?.scrollIntoView({
-                behavior: "smooth",
-              });
-            }}
-          >
-            <span>✂</span>
-
-            <div>
-              <strong>Meus cortes</strong>
-
-              <small>Confira seu histórico</small>
-            </div>
-
-            <b>›</b>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => {
-              const elemento = document.querySelector(".promotions-card");
-
-              elemento?.scrollIntoView({
-                behavior: "smooth",
-              });
-            }}
-          >
-            <span>✂</span>
-
-            <div>
-              <strong>Nossos serviços</strong>
-
-              <small>Confira os serviços disponíveis</small>
-            </div>
-
+          <button type="button" onClick={() => navigate("/meusAgendamentosCliente")}>
+            <span>📋</span>
+            <div><strong>Meus agendamentos</strong><small>Consulte e gerencie suas reservas</small></div>
             <b>›</b>
           </button>
         </section>
