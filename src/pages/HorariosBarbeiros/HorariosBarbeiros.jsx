@@ -1,3 +1,4 @@
+import ExpedienteDia from "./ExpedienteDia";
 
 import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
@@ -53,6 +54,10 @@ export default function HorariosBarbeiro() {
   const [erro, setErro] = useState("");
   const [mensagem, setMensagem] = useState("");
 
+  /* ==========================================
+     COMUNICAÇÃO COM A API
+  ========================================== */
+
   async function requisicao(
     endpoint,
     method = "GET",
@@ -93,6 +98,10 @@ export default function HorariosBarbeiro() {
 
     return resultado.dados;
   }
+
+  /* ==========================================
+     CARREGAR HORÁRIOS
+  ========================================== */
 
   async function carregarHorarios() {
     const lista = await requisicao(
@@ -136,6 +145,10 @@ export default function HorariosBarbeiro() {
     iniciar();
   }, [barbeiroId]);
 
+  /* ==========================================
+     CONTROLE DO FORMULÁRIO
+  ========================================== */
+
   function alterarFormulario(event) {
     const { name, value } = event.target;
 
@@ -155,6 +168,10 @@ export default function HorariosBarbeiro() {
 
     setEditando(null);
   }
+
+  /* ==========================================
+     CADASTRAR E ATUALIZAR HORÁRIOS
+  ========================================== */
 
   async function salvarHorario(event) {
     event.preventDefault();
@@ -222,6 +239,10 @@ export default function HorariosBarbeiro() {
     }
   }
 
+  /* ==========================================
+     EDITAR HORÁRIO
+  ========================================== */
+
   function editarHorario(horario) {
     setEditando(
       horario.horario_disponivel_id
@@ -250,6 +271,10 @@ export default function HorariosBarbeiro() {
       behavior: "smooth"
     });
   }
+
+  /* ==========================================
+     REMOVER HORÁRIO
+  ========================================== */
 
   async function removerHorario(horario) {
     if (salvando) return;
@@ -289,6 +314,10 @@ export default function HorariosBarbeiro() {
     }
   }
 
+  /* ==========================================
+     NAVEGAÇÃO
+  ========================================== */
+
   function voltar() {
     navigate(
       administrador
@@ -297,6 +326,10 @@ export default function HorariosBarbeiro() {
     );
   }
 
+  /* ==========================================
+     INDICADORES
+  ========================================== */
+
   const diasDisponiveis = DIAS.filter(dia =>
     horarios.some(horario =>
       horario.horario_disponivel_dia_semana ===
@@ -304,8 +337,14 @@ export default function HorariosBarbeiro() {
     )
   ).length;
 
+  /* ==========================================
+     INTERFACE
+  ========================================== */
+
   return (
     <main className="hb-page">
+
+      {/* CABEÇALHO */}
 
       <header className="hb-header">
 
@@ -337,6 +376,8 @@ export default function HorariosBarbeiro() {
 
       <section className="hb-content">
 
+        {/* TÍTULO DA PÁGINA */}
+
         <div className="hb-heading">
 
           <span>
@@ -358,6 +399,8 @@ export default function HorariosBarbeiro() {
 
         </div>
 
+        {/* MENSAGENS */}
+
         {erro && (
           <div className="hb-alert erro">
             {erro}
@@ -370,6 +413,8 @@ export default function HorariosBarbeiro() {
           </div>
         )}
 
+        {/* CARREGAMENTO */}
+
         {carregando ? (
           <div className="hb-card">
             Carregando horários...
@@ -380,6 +425,17 @@ export default function HorariosBarbeiro() {
           </div>
         ) : (
           <>
+
+            {/* NOVA FUNCIONALIDADE:
+                DISPONIBILIDADE POR DATA */}
+
+            <ExpedienteDia
+              barbeiroId={barbeiroId}
+              key={JSON.stringify(horarios)}
+            />
+
+            {/* INDICADORES EXISTENTES */}
+
             <div className="hb-stats">
 
               <div className="hb-stat">
@@ -401,6 +457,8 @@ export default function HorariosBarbeiro() {
 
             </div>
 
+            {/* FORMULÁRIO DE HORÁRIOS SEMANAIS */}
+
             <section className="hb-card">
 
               <h3>
@@ -418,6 +476,8 @@ export default function HorariosBarbeiro() {
                 className="hb-form"
                 onSubmit={salvarHorario}
               >
+
+                {/* DIA DA SEMANA */}
 
                 <div className="hb-field">
                   <label>Dia da semana</label>
@@ -440,6 +500,8 @@ export default function HorariosBarbeiro() {
                   </select>
                 </div>
 
+                {/* HORÁRIO INICIAL */}
+
                 <div className="hb-field">
                   <label>Horário inicial</label>
 
@@ -453,6 +515,8 @@ export default function HorariosBarbeiro() {
                   />
                 </div>
 
+                {/* HORÁRIO FINAL */}
+
                 <div className="hb-field">
                   <label>Horário final</label>
 
@@ -465,6 +529,8 @@ export default function HorariosBarbeiro() {
                     required
                   />
                 </div>
+
+                {/* INTERVALO */}
 
                 <div className="hb-field">
                   <label>Intervalo em minutos</label>
@@ -481,6 +547,8 @@ export default function HorariosBarbeiro() {
                     required
                   />
                 </div>
+
+                {/* BOTÕES DO FORMULÁRIO */}
 
                 <div className="hb-form-actions">
 
@@ -513,6 +581,8 @@ export default function HorariosBarbeiro() {
 
             </section>
 
+            {/* DISPONIBILIDADE SEMANAL */}
+
             <section className="hb-card">
 
               <h3>Disponibilidade semanal</h3>
@@ -537,6 +607,8 @@ export default function HorariosBarbeiro() {
                       key={dia.valor}
                     >
 
+                      {/* CABEÇALHO DO DIA */}
+
                       <div className="hb-dia-header">
 
                         <h4>{dia.nome}</h4>
@@ -556,6 +628,8 @@ export default function HorariosBarbeiro() {
                         </span>
 
                       </div>
+
+                      {/* PERÍODOS DO DIA */}
 
                       {periodos.length === 0 ? (
                         <p className="hb-sem-horario">
@@ -596,6 +670,8 @@ export default function HorariosBarbeiro() {
                               </small>
 
                             </div>
+
+                            {/* AÇÕES */}
 
                             <div className="hb-periodo-acoes">
 

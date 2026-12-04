@@ -2,7 +2,7 @@
    1. VARIÁVEIS & RESET
 ========================================================= */
 
-:root {
+.mba-pagina {
   /* Cores Principais */
   --cor-fundo: #f5f5f5;
   --cor-superficie: #ffffff;
@@ -788,3 +788,58 @@
   background: #a52820;
   border-color: #cf5148;
 }
+
+/* Tema escuro local: não altera outras páginas */
+.mba-pagina {
+  --cor-fundo: #0b0b0b;
+  --cor-superficie: #181818;
+  --cor-texto-principal: #f5f5f5;
+  --cor-texto-secundario: #c4c4c4;
+  --cor-texto-muted: #b8b8b8;
+  --cor-texto-label: #e1e1e1;
+  --cor-texto-tabela: #eeeeee;
+  --cor-borda-card: #40392d;
+  --cor-borda-painel: #51452e;
+  --cor-borda-linha: #353535;
+  --cor-borda-campo: #71603c;
+  --cor-campo-desabilitado: #292929;
+  --cor-dourado: #dcb354;
+  --cor-dourado-claro: #e5c275;
+  --cor-resumo-bg: #292319;
+  --cor-resumo-borda: #655333;
+  --cor-resumo-titulo: #e5c275;
+  color-scheme: dark;
+  color: #f5f5f5;
+}
+.mba-pagina .mba-topo h2 { color: #fff; font-size: clamp(26px, 3vw, 34px); font-weight: 700; }
+.mba-pagina .mba-topo p { color: #c4c4c4; font-size: 15px; }
+.mba-pagina .mba-card { background: #181818; border-color: #40392d; border-top-color: #dcb354; }
+.mba-pagina .mba-card span { color: #d0d0d0; font-size: 14px; }
+.mba-pagina .mba-card strong { color: #e5c275; font-size: 32px; }
+.mba-pagina .mba-painel { background: #181818; border-color: #51452e; }
+.mba-pagina .mba-painel h3 { color: #fff; font-size: 20px; }
+.mba-pagina .mba-tabela-titulo span { color: #c4c4c4; font-size: 14px; }
+.mba-pagina .mba-campo label { color: #e1e1e1; font-size: 14px; }
+.mba-pagina .mba-campo :is(input, select, textarea) { background: #202020; color: #f5f5f5; border-color: #71603c; font-size: 15px; }
+.mba-pagina .mba-campo :is(input, textarea)::placeholder { color: #b9b9b9; opacity: 1; }
+.mba-pagina .mba-campo :is(input, select, textarea):disabled { background: #292929; color: #b8b8b8; }
+.mba-pagina .mba-campo select option { background: #202020; color: #fff; }
+.mba-pagina .mba-tabela thead { background: #242424; color: #e5c275; }
+.mba-pagina .mba-tabela th { color: #e5c275; font-size: 13px; }
+.mba-pagina .mba-tabela td { color: #eeeeee; font-size: 14px; line-height: 1.5; }
+.mba-pagina .mba-tabela tbody tr:hover { background: #25221c; }
+.mba-pagina .mba-status { font-size: 12px; }
+.mba-pagina .mba-btn { font-size: 14px; }
+.mba-pagina .mba-acoes .mba-btn { font-size: 13px; }
+.mba-pagina .mba-btn-dourado { background: #dcb354; color: #111; }
+.mba-pagina .mba-btn-secundario { background: #222; color: #e5c275; border-color: #806638; }
+.mba-pagina .mba-btn-secundario:hover:not(:disabled) { background: #342b1d; }
+.mba-pagina .mba-btn:disabled { opacity: .6; }
+.mba-pagina .mba-modal { background: #181818; color: #f5f5f5; }
+.mba-pagina .mba-fechar { color: #fff; }
+.mba-pagina .mba-horario { background: #242424; color: #f5f5f5; }
+.mba-pagina .mba-horario:hover:not(:disabled) { background: #39301f; }
+.mba-pagina .mba-horario-selecionado, .mba-pagina .mba-horario-selecionado:hover:not(:disabled) { background: #dcb354; color: #111; }
+.mba-pagina .mba-ajuda { background: #242424; color: #d0d0d0; }
+.mba-pagina .mba-resumo strong { color: #f5f5f5; }
+.mba-pagina :is(button, input, select, textarea):focus-visible { outline: 2px solid #e5c275; outline-offset: 3px; }

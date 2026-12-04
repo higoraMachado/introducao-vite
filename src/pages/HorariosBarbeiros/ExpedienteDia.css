@@ -1,0 +1,506 @@
+/* ==========================================
+   EXPEDIENTE DO BARBEIRO
+========================================== */
+
+.hope-expediente {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 26px;
+    margin: 24px 0;
+
+    background: linear-gradient(
+        145deg,
+        #191919,
+        #101010
+    );
+
+    border: 1px solid rgba(212, 175, 55, 0.25);
+    border-radius: 18px;
+
+    color: #ffffff;
+
+    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.25);
+}
+
+.hope-expediente * {
+    box-sizing: border-box;
+}
+
+/* ==========================================
+   CABEÇALHO
+========================================== */
+
+.hope-expediente header {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+
+    margin-bottom: 24px;
+    padding: 0;
+
+    background: transparent;
+    border: none;
+}
+
+.hope-expediente header small {
+    color: #dcb354;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 2px;
+}
+
+.hope-expediente h3 {
+    color: #ffffff;
+    font-size: 24px;
+    font-weight: 700;
+    margin: 0;
+}
+
+.hope-expediente h4 {
+    color: #e2bf70;
+    font-size: 17px;
+    font-weight: 600;
+
+    margin: 26px 0 12px;
+    padding-top: 20px;
+
+    border-top: 1px solid rgba(
+        212, 175, 55, 0.15
+    );
+}
+
+.hope-expediente p {
+    color: #b5b5b5;
+    font-size: 14px;
+    line-height: 1.6;
+    margin: 10px 0;
+}
+
+/* ==========================================
+   SELETOR DE DATA
+========================================== */
+
+.hope-expediente label {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+
+    color: #dddddd;
+    font-size: 13px;
+    font-weight: 600;
+
+    margin-bottom: 24px;
+}
+
+.hope-expediente input[type="date"] {
+    width: 100%;
+    max-width: 320px;
+
+    padding: 14px 16px;
+
+    background: #222222;
+    border: 1px solid #3c3c3c;
+    border-radius: 10px;
+
+    color: #ffffff;
+    font-size: 15px;
+
+    outline: none;
+    color-scheme: dark;
+
+    transition: border-color 0.2s,
+                box-shadow 0.2s;
+}
+
+.hope-expediente input[type="date"]:focus {
+    border-color: #dcb354;
+
+    box-shadow: 0 0 0 3px
+        rgba(220, 179, 84, 0.12);
+}
+
+.hope-expediente
+input[type="date"]::-webkit-calendar-picker-indicator {
+    cursor: pointer;
+}
+
+/* ==========================================
+   CARDS DE INFORMAÇÕES
+========================================== */
+
+.hope-exp-grid {
+    display: grid;
+
+    grid-template-columns:
+        repeat(3, minmax(0, 1fr));
+
+    gap: 16px;
+    margin: 20px 0;
+}
+
+.hope-exp-grid > div {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 12px;
+
+    min-height: 115px;
+    padding: 20px;
+
+    background: #202020;
+
+    border: 1px solid rgba(
+        212, 175, 55, 0.18
+    );
+
+    border-radius: 12px;
+
+    transition: transform 0.2s,
+                border-color 0.2s,
+                background 0.2s;
+}
+
+.hope-exp-grid > div:hover {
+    transform: translateY(-3px);
+    border-color: #dcb354;
+    background: #252525;
+}
+
+.hope-exp-grid small {
+    color: #aaaaaa;
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 1.5;
+}
+
+.hope-exp-grid strong {
+    color: #e5c275;
+    font-size: 25px;
+    font-weight: 700;
+    overflow-wrap: anywhere;
+}
+
+/* DESTACAR TEMPO LIVRE */
+
+.hope-exp-grid > div:last-child {
+    background: linear-gradient(
+        135deg,
+        rgba(220, 179, 84, 0.12),
+        #202020
+    );
+
+    border-color: rgba(
+        220, 179, 84, 0.45
+    );
+}
+
+/* ==========================================
+   BOTÕES DE EXTENSÃO
+========================================== */
+
+.hope-exp-options {
+    display: grid;
+
+    grid-template-columns:
+        repeat(5, minmax(0, 1fr));
+
+    gap: 12px;
+    margin: 20px 0;
+}
+
+.hope-exp-options button {
+    min-height: 52px;
+    padding: 12px 8px;
+
+    background: #242424;
+
+    border: 1px solid rgba(
+        220, 179, 84, 0.35
+    );
+
+    border-radius: 10px;
+
+    color: #dcb354;
+    font-size: 14px;
+    font-weight: 600;
+
+    cursor: pointer;
+
+    transition: all 0.2s ease;
+}
+
+.hope-exp-options button:hover:not(:disabled) {
+    background: rgba(
+        220, 179, 84, 0.12
+    );
+
+    border-color: #dcb354;
+
+    transform: translateY(-2px);
+}
+
+/* BOTÃO SELECIONADO */
+
+.hope-exp-options button[aria-pressed="true"] {
+    background: linear-gradient(
+        135deg,
+        #e7c575,
+        #c99d42
+    );
+
+    border-color: #dcb354;
+
+    color: #111111;
+
+    box-shadow: 0 4px 15px rgba(
+        220, 179, 84, 0.18
+    );
+}
+
+.hope-exp-options
+button[aria-pressed="true"]:hover:not(:disabled) {
+    background: #e7c575;
+    color: #111111;
+}
+
+/* ==========================================
+   INFORMAÇÕES E INTERVALOS LIVRES
+========================================== */
+
+.hope-expediente > h4 + p {
+    margin-top: 12px;
+}
+
+.hope-expediente > p:not([role]) {
+    padding: 12px 16px;
+
+    background: rgba(
+        255, 255, 255, 0.025
+    );
+
+    border-radius: 8px;
+}
+
+.hope-expediente p strong {
+    color: #e5c275;
+    font-size: 21px;
+    font-weight: 700;
+}
+
+/* ==========================================
+   BOTÃO PRINCIPAL
+========================================== */
+
+.hope-expediente .hope-exp-primary {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 100%;
+    min-height: 52px;
+
+    padding: 15px 22px;
+    margin-top: 24px;
+
+    background: linear-gradient(
+        135deg,
+        #e5c275,
+        #c69a3b
+    );
+
+    border: none;
+    border-radius: 10px;
+
+    color: #111111;
+    font-size: 14px;
+    font-weight: 700;
+
+    cursor: pointer;
+
+    box-shadow: 0 5px 18px rgba(
+        220, 179, 84, 0.12
+    );
+
+    transition: all 0.2s ease;
+}
+
+.hope-expediente
+.hope-exp-primary:hover:not(:disabled) {
+    background: linear-gradient(
+        135deg,
+        #f1d48e,
+        #dcb354
+    );
+
+    transform: translateY(-2px);
+
+    box-shadow: 0 8px 22px rgba(
+        220, 179, 84, 0.25
+    );
+}
+
+.hope-expediente
+.hope-exp-primary:active:not(:disabled) {
+    transform: translateY(0);
+}
+
+.hope-expediente button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+    transform: none;
+}
+
+.hope-expediente button:focus-visible {
+    outline: 2px solid #e5c275;
+    outline-offset: 4px;
+}
+
+/* ==========================================
+   MENSAGEM DE SUCESSO
+========================================== */
+
+.hope-expediente p[role="status"] {
+    padding: 15px 18px;
+    margin: 16px 0;
+
+    background: rgba(46, 160, 90, 0.1);
+    border: 1px solid rgba(46, 160, 90, 0.3);
+    border-radius: 10px;
+
+    color: #85d6a0;
+    font-size: 14px;
+}
+
+/* ==========================================
+   MENSAGEM DE ERRO
+========================================== */
+
+.hope-expediente p[role="alert"] {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+
+    padding: 15px 18px;
+    margin: 16px 0;
+
+    background: rgba(220, 65, 65, 0.1);
+    border: 1px solid rgba(220, 65, 65, 0.3);
+    border-radius: 10px;
+
+    color: #ff9999;
+    font-size: 14px;
+}
+
+.hope-expediente p[role="alert"] button {
+    align-self: flex-start;
+
+    padding: 10px 16px;
+
+    background: transparent;
+    border: 1px solid #e08080;
+    border-radius: 8px;
+
+    color: #ff9999;
+    font-size: 13px;
+
+    cursor: pointer;
+}
+
+.hope-expediente p[role="alert"] button:hover {
+    background: rgba(220, 65, 65, 0.15);
+}
+
+/* ==========================================
+   RESPONSIVIDADE - TABLET
+========================================== */
+
+@media (max-width: 900px) {
+
+    .hope-expediente {
+        padding: 22px;
+    }
+
+    .hope-exp-grid {
+        gap: 10px;
+    }
+
+    .hope-exp-grid > div {
+        padding: 15px;
+    }
+
+    .hope-exp-grid strong {
+        font-size: 21px;
+    }
+
+    .hope-exp-options {
+        grid-template-columns:
+            repeat(3, minmax(0, 1fr));
+    }
+}
+
+/* ==========================================
+   RESPONSIVIDADE - CELULAR
+========================================== */
+
+@media (max-width: 600px) {
+
+    .hope-expediente {
+        padding: 18px;
+        border-radius: 14px;
+        margin: 18px 0;
+    }
+
+    .hope-expediente h3 {
+        font-size: 21px;
+    }
+
+    .hope-expediente h4 {
+        font-size: 16px;
+    }
+
+    .hope-exp-grid {
+        grid-template-columns: 1fr;
+        gap: 10px;
+    }
+
+    .hope-exp-grid > div {
+        min-height: 85px;
+        padding: 16px;
+        gap: 8px;
+    }
+
+    .hope-exp-grid strong {
+        font-size: 24px;
+    }
+
+    .hope-exp-options {
+        grid-template-columns:
+            repeat(2, minmax(0, 1fr));
+    }
+
+    .hope-exp-options button:last-child {
+        grid-column: 1 / -1;
+    }
+
+    .hope-expediente input[type="date"] {
+        max-width: 100%;
+    }
+
+    .hope-expediente .hope-exp-primary {
+        font-size: 13px;
+    }
+}
+
+/* REDUZIR ANIMAÇÕES QUANDO NECESSÁRIO */
+
+@media (prefers-reduced-motion: reduce) {
+
+    .hope-expediente * {
+        transition: none !important;
+    }
+
+    .hope-expediente *:hover {
+        transform: none !important;
+    }
+}

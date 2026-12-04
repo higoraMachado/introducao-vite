@@ -1185,3 +1185,56 @@
         grid-column: 1 / -1;
     }
 }
+
+/* HOPE — acabamento dos cards do painel (escopo local) */
+.barbeiro-dashboard-page .dashboard-grid { align-items: stretch; }
+.barbeiro-dashboard-page .dashboard-card {
+  display: flex; flex-direction: column; align-items: stretch;
+  justify-content: flex-start; min-width: 0; padding: 0;
+  background: #171717; color: #f5f5f5;
+  border: 1px solid #3d3527; border-radius: 14px;
+  box-shadow: 0 8px 24px #0003;
+}
+.barbeiro-dashboard-page .dashboard-card > .card-header {
+  display: flex; flex-direction: row; align-items: center;
+  justify-content: space-between; gap: 12px;
+  width: 100%; box-sizing: border-box; min-height: 0;
+  padding: 22px 24px; margin: 0; background: #1d1b18;
+  border: 0; border-bottom: 1px solid #806438;
+  box-shadow: none; color: #fff;
+}
+.barbeiro-dashboard-page .dashboard-card .card-label { color: #dcb354; font-size: 11px; letter-spacing: 1.5px; }
+.barbeiro-dashboard-page .dashboard-card .card-header h3 { color: #fff; font-size: 21px; line-height: 1.3; }
+.barbeiro-dashboard-page .dashboard-card .card-link { color: #e5c275; font-size: 14px; padding: 9px 12px; border: 1px solid #806438; border-radius: 8px; background: transparent; white-space: nowrap; }
+.barbeiro-dashboard-page .dashboard-card .card-link:hover { background: #dcb354; color: #111; }
+.barbeiro-dashboard-page .resumo-card > .resumo-list { width: 100%; box-sizing: border-box; padding: 8px 22px 18px; }
+.barbeiro-dashboard-page .resumo-card .resumo-item { min-height: 58px; padding: 12px 0; border-bottom: 1px solid #39342b; gap: 12px; }
+.barbeiro-dashboard-page .resumo-card .resumo-item span { color: #d2d2d2; font-size: 14px; line-height: 1.5; }
+.barbeiro-dashboard-page .resumo-card .resumo-item strong { color: #f5f5f5; font-size: 19px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.barbeiro-dashboard-page .resumo-card .resumo-item:nth-last-child(-n+2) strong { color: #e5c275; }
+.barbeiro-dashboard-page .resumo-card .resumo-item:last-child { border: 0; background: #dcb3540d; border-radius: 8px; padding: 14px 12px; margin-top: 8px; }
+.barbeiro-dashboard-page .agenda-card .agenda-list { flex: 1; display: flex; flex-direction: column; }
+.barbeiro-dashboard-page .empty-agenda { flex: 1; gap: 12px; }
+.barbeiro-dashboard-page .empty-agenda .empty-icon { width: 58px; height: 58px; background: #dcb35418; color: #e5c275; font-size: 25px; border: 1px solid #806438; }
+.barbeiro-dashboard-page .empty-agenda strong { color: #fff; font-size: 19px; }
+.barbeiro-dashboard-page .empty-agenda p { color: #c4c4c4; font-size: 15px; line-height: 1.5; }
+.barbeiro-dashboard-page .empty-agenda .btn-small-dark { background: #dcb354; color: #111; border: 1px solid #dcb354; min-height: 44px; font-size: 14px; padding: 10px 20px; }
+.barbeiro-dashboard-page .empty-agenda .btn-small-dark:hover { background: #efd08a; }
+.barbeiro-dashboard-page .agenda-item, .barbeiro-dashboard-page .proximo-item { min-height: 88px; padding: 18px 24px; border-color: #363636; }
+.barbeiro-dashboard-page .agenda-item:hover, .barbeiro-dashboard-page .proximo-item:hover { background: #ffffff05; }
+.barbeiro-dashboard-page .agenda-hora strong, .barbeiro-dashboard-page .proximo-data strong { color: #e5c275; font-size: 21px; }
+.barbeiro-dashboard-page .agenda-hora span, .barbeiro-dashboard-page .proximo-data span { color: #bdbdbd; font-size: 12px; }
+.barbeiro-dashboard-page .agenda-cliente strong, .barbeiro-dashboard-page .proximo-info strong { color: #f5f5f5; font-size: 16px; }
+.barbeiro-dashboard-page .agenda-cliente span, .barbeiro-dashboard-page .proximo-info span { color: #c4c4c4; font-size: 14px; }
+.barbeiro-dashboard-page .proximo-valor { color: #e5c275; font-size: 18px; white-space: nowrap; }
+.barbeiro-dashboard-page .agenda-status { font-size: 12px; padding: 5px 10px; }
+.barbeiro-dashboard-page .btn-remover-agendamento { font-size: 12px; min-height: 34px; background: transparent; color: #ffaaaa; border-color: #855050; }
+.barbeiro-dashboard-page .btn-remover-agendamento:hover { color: #fff; background: #713434; }
+.barbeiro-dashboard-page .empty-proximos { color: #c4c4c4; font-size: 15px; }
+@media (max-width: 650px) {
+  .barbeiro-dashboard-page .dashboard-card > .card-header { padding: 16px; }
+  .barbeiro-dashboard-page .dashboard-card .card-header h3 { font-size: 18px; }
+  .barbeiro-dashboard-page .agenda-item, .barbeiro-dashboard-page .proximo-item { padding: 16px; }
+  .barbeiro-dashboard-page .resumo-card > .resumo-list { padding: 8px 16px 16px; }
+  .barbeiro-dashboard-page .proximo-valor { justify-self: start; }
+}

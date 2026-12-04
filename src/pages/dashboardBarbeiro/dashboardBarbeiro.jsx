@@ -1,3 +1,4 @@
+import ExpedienteDia from "../HorariosBarbeiros/ExpedienteDia";
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import './dashboardBarbeiro.css';
@@ -634,6 +635,7 @@ function DashboardBarbeiro() {
           </div>
         </section>
 
+        {usuario?.usuario_id && <ExpedienteDia barbeiroId={usuario.usuario_id} resumido key={String(atualizando)} />}
         <section className="dashboard-grid">
           <section
             id="agenda-barbeiro"

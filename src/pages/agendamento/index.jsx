@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import './agendamento.css';
 import CheckoutOnline from './CheckoutOnline';
@@ -902,108 +902,65 @@ function AppAgendamento() {
      CARREGAR HORÁRIOS
   ======================================================= */
 
-  async function carregarHorariosDisponiveis() {
-    if (
-      !dataSelecionada ||
-      !barbeiroSelecionado ||
-      !servicoSelecionado
-    ) {
+  const consultaHorarios = useRef(0);
+  const [erroHorarios, setErroHorarios] = useState('');
+
+  async function carregarHorariosDisponiveis(silencioso = false) {
+    const consulta = ++consultaHorarios.current;
+    if (!dataSelecionada || !barbeiroSelecionado || !servicoSelecionado) {
       setHorariosDisponiveis([]);
+      setCarregandoHorarios(false);
       return;
     }
-
+    if (!silencioso) setCarregandoHorarios(true);
     try {
-      setCarregandoHorarios(
-        true
+      const parametros = new URLSearchParams({
+        data: dataSelecionada,
+        barbeiro_id: String(barbeiroSelecionado),
+        servico_id: String(servicoSelecionado),
+      });
+      const resposta = await fetch(
+        `${API_URL}/agendamentos/disponibilidade?${parametros}`,
+        { headers: criarHeaders(), cache: 'no-store' }
       );
-
-      const token =
-        pegarToken();
-
-      if (!token) {
-        navigate('/login');
-        return;
+      if (consulta !== consultaHorarios.current) return;
+      if (!verificarAutenticacao(resposta)) return;
+      const dados = await resposta.json();
+      if (consulta !== consultaHorarios.current) return;
+      if (!resposta.ok || !Array.isArray(dados.dados)) {
+        throw new Error('Não foi possível consultar os horários.');
       }
-
-      const parametros =
-        new URLSearchParams({
-          data:
-            dataSelecionada,
-
-          barbeiro_id:
-            String(
-              barbeiroSelecionado
-            ),
-
-          servico_id:
-            String(
-              servicoSelecionado
-            ),
-        });
-
-      const resposta =
-        await fetch(
-          `${API_URL}/agendamentos/disponibilidade?${parametros.toString()}`,
-          {
-            method: 'GET',
-
-            headers:
-              criarHeaders(),
-          }
-        );
-
-      if (
-        !verificarAutenticacao(
-          resposta
-        )
-      ) {
-        return;
-      }
-
-      const dados =
-        await resposta.json();
-
-      if (!resposta.ok) {
-        throw new Error(
-          dados.mensagem ||
-          dados.message ||
-          'Erro ao consultar horários disponíveis.'
-        );
-      }
-
-      const lista =
-        Array.isArray(
-          dados.dados
-        )
-          ? dados.dados
-          : [];
-
-      setHorariosDisponiveis(
-        lista
-      );
+      const lista = [...new Map(dados.dados
+        .filter(h => Number(h.barbeiro_id) === Number(barbeiroSelecionado)
+          && h.data === dataSelecionada)
+        .map(h => [h.inicio, h])).values()]
+        .sort((a, b) => a.inicio.localeCompare(b.inicio));
+      setHorariosDisponiveis(lista);
+      setErroHorarios('');
+      setHorarioSelecionado(atual =>
+        lista.some(h => h.inicio === atual) ? atual : null);
     } catch (error) {
-      console.error(
-        'Erro ao carregar horários:',
-        error
-      );
-
-      setHorariosDisponiveis(
-        []
-      );
+      if (consulta !== consultaHorarios.current) return;
+      setHorariosDisponiveis([]);
+      setHorarioSelecionado(null);
+      setErroHorarios('Não foi possível atualizar os horários. Tente novamente.');
     } finally {
-      setCarregandoHorarios(
-        false
-      );
+      if (consulta === consultaHorarios.current) setCarregandoHorarios(false);
     }
   }
 
   useEffect(() => {
+    setErroHorarios('');
     carregarHorariosDisponiveis();
-  }, [
-    dataSelecionada,
-    barbeiroSelecionado,
-    servicoSelecionado,
-  ]);
+    const timer = setInterval(() => carregarHorariosDisponiveis(true), 15000);
+    const atualizar = () => carregarHorariosDisponiveis(true);
+    window.addEventListener('focus', atualizar);
+    return () => {
+      ++consultaHorarios.current;
+      clearInterval(timer);
+      window.removeEventListener('focus', atualizar);
+    };
+  }, [dataSelecionada, barbeiroSelecionado, servicoSelecionado]);
 
   /* =======================================================
      FOTO DO USUÁRIO
@@ -1067,6 +1024,8 @@ function AppAgendamento() {
   function selecionarData(
     data
   ) {
+    if (dataParaString(data) === dataSelecionada) return;
+    ++consultaHorarios.current;
     const dataString =
       dataParaString(data);
 
@@ -1110,6 +1069,8 @@ function AppAgendamento() {
   function selecionarBarbeiro(
     id
   ) {
+    if (Number(id) === Number(barbeiroSelecionado)) return;
+    ++consultaHorarios.current;
     setBarbeiroSelecionado(
       Number(id)
     );
@@ -1134,6 +1095,8 @@ function AppAgendamento() {
   function selecionarServico(
     id
   ) {
+    if (Number(id) === Number(servicoSelecionado)) return;
+    ++consultaHorarios.current;
     setServicoSelecionado(
       Number(id)
     );
@@ -1272,57 +1235,14 @@ function AppAgendamento() {
             horarioSelecionado
         );
 
-      /*
-       * Durante reagendamento o horário antigo
-       * pode não estar na lista porque já está ocupado
-       * pelo próprio agendamento.
-       */
-      let horarioInicio =
-        horario?.inicio ||
-        horarioSelecionado;
-
-      let horarioFim =
-        horario?.fim;
-
-      if (!horarioFim) {
-        const [
-          horas,
-          minutos,
-        ] =
-          horarioInicio
-            .split(':')
-            .map(Number);
-
-        const dataHora =
-          new Date(
-            2000,
-            0,
-            1,
-            horas,
-            minutos
-          );
-
-        dataHora.setMinutes(
-          dataHora.getMinutes() +
-          (
-            servicoAtual?.duracao ||
-            30
-          )
-        );
-
-        horarioFim =
-          `${String(
-            dataHora.getHours()
-          ).padStart(
-            2,
-            '0'
-          )}:${String(
-            dataHora.getMinutes()
-          ).padStart(
-            2,
-            '0'
-          )}`;
+      if (!horario) {
+        setModalConfirmacao(false);
+        setHorarioSelecionado(null);
+        await carregarHorariosDisponiveis();
+        throw new Error('Escolha um horário disponível.');
       }
+      const horarioInicio = horario.inicio;
+      const horarioFim = horario.fim;
 
       const corpo = {
         agendamento_dt_hr_inicio:
@@ -1407,6 +1327,11 @@ function AppAgendamento() {
         await resposta.json();
 
       if (!resposta.ok) {
+        if (resposta.status === 409) {
+          setModalConfirmacao(false);
+          setHorarioSelecionado(null);
+          await carregarHorariosDisponiveis();
+        }
         throw new Error(
           dados.dados ||
           dados.message ||
@@ -1697,7 +1622,8 @@ function AppAgendamento() {
       dataSelecionada &&
       barbeiroSelecionado &&
       servicoSelecionado &&
-      horarioSelecionado
+      horarioSelecionado && !carregandoHorarios &&
+      horariosDisponiveis.some(h => h.inicio === horarioSelecionado)
     );
 
   /* =======================================================
@@ -2300,6 +2226,11 @@ function AppAgendamento() {
 
                   </div>
 
+                ) : erroHorarios ? (
+                  <div className="empty-state" role="alert">
+                    <p>{erroHorarios}</p>
+                    <button type="button" className="time-button" onClick={() => carregarHorariosDisponiveis()}>Tentar novamente</button>
+                  </div>
                 ) : horariosDisponiveis.length ===
                   0 ? (
 
@@ -2320,57 +2251,32 @@ function AppAgendamento() {
 
                   <>
 
-                    <div className="time-grid">
-
-                      {horariosDisponiveis.map(
-                        (
-                          horario,
-                          index
-                        ) => (
-
-                          <button
-                            type="button"
-                            key={`${horario.horario_disponivel_id}-${horario.inicio}-${index}`}
-                            className={`time-button ${horarioSelecionado ===
-                              horario.inicio
-                              ? 'selected'
-                              : ''
-                              }`}
-                            onClick={() =>
-                              selecionarHorario(
-                                horario.inicio
-                              )
-                            }
-                          >
-                            {
-                              horario.inicio
-                            }
-                          </button>
-
-                        )
-                      )}
-
+                    <div className="hope-time-count" aria-live="polite">
+                      {horariosDisponiveis.length} horários disponíveis
                     </div>
-
-                    <div className="time-legend">
-
-                      <span>
-
-                        <i className="legend available" />
-
-                        Disponível
-
-                      </span>
-
-                      <span>
-
-                        <i className="legend selected" />
-
-                        Selecionado
-
-                      </span>
-
-                    </div>
+                    {[{ nome: 'Manhã', icone: '☀', teste: h => h.inicio < '12:00' },
+                      { nome: 'Tarde e noite', icone: '◷', teste: h => h.inicio >= '12:00' }]
+                      .map(grupo => {
+                        const horarios = horariosDisponiveis.filter(grupo.teste);
+                        if (!horarios.length) return null;
+                        return (
+                          <div className="hope-time-group" key={grupo.nome}>
+                            <h4><span aria-hidden="true">{grupo.icone}</span> {grupo.nome}</h4>
+                            <div className="time-grid">
+                              {horarios.map(horario => (
+                                <button type="button" key={horario.inicio}
+                                  className={`time-button ${horarioSelecionado === horario.inicio ? 'selected' : ''}`}
+                                  aria-pressed={horarioSelecionado === horario.inicio}
+                                  onClick={() => selecionarHorario(horario.inicio)}>
+                                  <strong>{horario.inicio}</strong>
+                                  <small>{horarioSelecionado === horario.inicio ? '✓ Selecionado' : 'Disponível'}</small>
+                                </button>
+                              ))}
+                            </div>
+                          </div>
+                        );
+                      })}
+                    <p className="hope-time-note">Somente horários livres para o serviço escolhido são exibidos.</p>
 
                   </>
 
@@ -2840,7 +2746,7 @@ function AppAgendamento() {
                 type="button"
                 className="modal-primary"
                 disabled={
-                  salvandoAgendamento
+                  salvandoAgendamento || !formularioCompleto
                 }
                 onClick={
                   confirmarAgendamento

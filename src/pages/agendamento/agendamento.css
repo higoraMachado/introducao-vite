@@ -1469,3 +1469,21 @@
     grid-template-columns: 1fr;
   }
 }
+/* Seleção de horários — Barbearia Hope */
+.agendamento-page .hope-time-count { color: #69521c; font-size: 13px; font-weight: 700; margin: 0 0 18px; }
+.agendamento-page .hope-time-group { margin-bottom: 22px; }
+.agendamento-page .hope-time-group h4 { display: flex; align-items: center; gap: 8px; color: #252525; font-size: 15px; margin: 0 0 12px; }
+.agendamento-page .hope-time-group h4 span { color: #9a7617; font-size: 20px; }
+.agendamento-page .time-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(108px, 1fr)); gap: 12px; }
+.agendamento-page .time-button { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px; min-height: 72px; padding: 10px 6px; border: 1px solid #d8c79b; border-radius: 10px; background: #fffdf7; color: #171717; cursor: pointer; font-family: inherit; transition: background .2s, border-color .2s, box-shadow .2s; }
+.agendamento-page .time-button strong { font-size: 20px; font-weight: 700; line-height: 1.2; color: inherit; }
+.agendamento-page .time-button small { font-size: 11px; color: #68635a; }
+.agendamento-page .time-button:hover { border-color: #b58a25; background: #f8efd9; }
+.agendamento-page .time-button.selected { background: #171717; border-color: #d6ad35; color: #f2ce72; box-shadow: 0 3px 10px #0002; }
+.agendamento-page .time-button.selected small { color: #f2ce72; }
+.agendamento-page .time-button:focus-visible { outline: 3px solid #b58a25; outline-offset: 3px; }
+.agendamento-page .hope-time-note { font-size: 12px; color: #68635a; margin: 8px 0 0; }
+@media (max-width: 600px) {
+  .agendamento-page .time-grid { grid-template-columns: repeat(auto-fit, minmax(90px, 1fr)); gap: 8px; }
+  .agendamento-page .time-button { min-height: 64px; }
+}
