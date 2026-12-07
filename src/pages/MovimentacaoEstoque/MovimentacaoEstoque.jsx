@@ -120,6 +120,8 @@ function normalizarMovimento(movimento) {
     motivo: movimento.movimentacao_motivo ?? "",
 
     valor: quantidade * Number(movimento.produto_custo ?? 0),
+
+    valorVenda: Number(movimento.valor_venda ?? 0),
   };
 }
 
@@ -313,12 +315,26 @@ function MovimentacaoEstoque() {
 
     const saldoEstoque = valorEntradas - valorSaidas;
 
+    // Só as saídas que vieram de vendas geram receita.
+    const vendas = saidas.filter((item) => item.valorVenda > 0);
+
+    const receitaVendas = vendas.reduce(
+      (total, item) => total + item.valorVenda,
+      0,
+    );
+
+    const custoVendas = vendas.reduce((total, item) => total + item.valor, 0);
+
+    const lucroEstimado = receitaVendas - custoVendas;
+
     return {
       totalEntradas,
       totalSaidas,
       valorEntradas,
       valorSaidas,
       saldoEstoque,
+      receitaVendas,
+      lucroEstimado,
     };
   }, [movimentos]);
 
@@ -543,15 +559,15 @@ function MovimentacaoEstoque() {
 
             <strong>{resumo.totalSaidas}</strong>
 
-            <small>{formatarMoeda(resumo.valorSaidas)}</small>
+            <small>{formatarMoeda(resumo.receitaVendas)} vendido</small>
           </article>
 
           <article className="summary-card neutral">
-            <span className="summary-label">Variação do estoque</span>
+            <span className="summary-label">Lucro estimado das vendas</span>
 
-            <strong>{formatarMoeda(resumo.saldoEstoque)}</strong>
+            <strong>{formatarMoeda(resumo.lucroEstimado)}</strong>
 
-            <small>Valor estimado pelo custo dos produtos</small>
+            <small>Preço de venda menos o custo dos produtos</small>
           </article>
         </div>
 
