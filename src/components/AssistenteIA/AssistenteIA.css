@@ -1,0 +1,1125 @@
+/* ==========================================
+   HOPE IA - CONFIGURAÇÕES GERAIS
+========================================== */
+
+.hope-ia-container {
+  --hope-gold: #d4af37;
+  --hope-gold-light: #f0d477;
+  --hope-bg: #111111;
+  --hope-surface: #1c1c1c;
+  --hope-border: #393939;
+  --hope-text: #f5f5f5;
+  --hope-muted: #aaaaaa;
+
+  position: fixed;
+  bottom: 25px;
+  right: 25px;
+  z-index: 9999;
+  font-family: "Inter", Arial, sans-serif;
+  color: var(--hope-text);
+  line-height: 1.5;
+  text-align: left;
+}
+
+.hope-ia-container *,
+.hope-ia-container *::before,
+.hope-ia-container *::after {
+  box-sizing: border-box;
+}
+
+.hope-ia-container button {
+  font-family: inherit;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.hope-ia-container button:disabled {
+  cursor: not-allowed;
+}
+
+.hope-ia-container button:focus-visible,
+.hope-ia-container textarea:focus-visible {
+  outline: 2px solid var(--hope-gold-light);
+  outline-offset: 3px;
+}
+
+/* ==========================================
+   BOTÃO FLUTUANTE
+========================================== */
+
+.hope-ia-flutuante {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 66px;
+  height: 66px;
+  padding: 0;
+
+  border: 1px solid #f1d77e;
+  border-radius: 50%;
+
+  background: linear-gradient(145deg, #f0d477, #d4af37, #b58b24);
+
+  color: #111111;
+
+  box-shadow:
+    0 6px 25px rgba(212, 175, 55, 0.35),
+    0 0 0 5px rgba(212, 175, 55, 0.08);
+
+  transition:
+    transform 0.25s ease,
+    box-shadow 0.25s ease;
+}
+
+.hope-ia-flutuante:hover {
+  transform: translateY(-4px) scale(1.05);
+
+  box-shadow:
+    0 10px 35px rgba(212, 175, 55, 0.45),
+    0 0 0 7px rgba(212, 175, 55, 0.12);
+}
+
+.hope-ia-flutuante:active {
+  transform: scale(0.95);
+}
+
+.hope-ia-flutuante.hope-ia-ativo {
+  background: #242424;
+  color: var(--hope-gold);
+  border-color: var(--hope-gold);
+}
+
+.hope-ia-indicador {
+  position: absolute;
+  top: -3px;
+  right: -3px;
+
+  width: 23px;
+  height: 23px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  background: #151515;
+  color: var(--hope-gold-light);
+
+  border: 2px solid var(--hope-gold);
+  border-radius: 50%;
+}
+
+/* ==========================================
+   JANELA DO CHAT
+========================================== */
+
+.hope-ia-chat {
+  position: absolute;
+  bottom: 85px;
+  right: 0;
+
+  width: 440px;
+  height: 650px;
+  max-height: calc(100dvh - 135px);
+
+  display: flex;
+  flex-direction: column;
+
+  background: var(--hope-bg);
+  color: var(--hope-text);
+
+  border: 1px solid rgba(212, 175, 55, 0.35);
+  border-radius: 22px;
+
+  box-shadow:
+    0 20px 70px rgba(0, 0, 0, 0.55),
+    0 0 35px rgba(212, 175, 55, 0.06);
+
+  overflow: hidden;
+
+  animation: hopeIaAbrir 0.3s ease-out;
+  transform-origin: bottom right;
+}
+
+@keyframes hopeIaAbrir {
+  from {
+    opacity: 0;
+    transform: translateY(20px) scale(0.96);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* ==========================================
+   CABEÇALHO
+========================================== */
+
+.hope-ia-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-shrink: 0;
+
+  gap: 10px;
+  padding: 18px 15px;
+
+  background: linear-gradient(120deg, #242117, #191919 70%);
+
+  border-bottom: 1px solid rgba(212, 175, 55, 0.25);
+}
+
+.hope-ia-identidade {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.hope-ia-logo {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+
+  width: 48px;
+  height: 48px;
+
+  border-radius: 14px;
+
+  background: linear-gradient(145deg, #f0d477, #d4af37);
+
+  color: #111111;
+
+  box-shadow: 0 4px 15px rgba(212, 175, 55, 0.18);
+}
+
+.hope-ia-identidade h3 {
+  margin: 0;
+
+  font-size: 19px;
+  font-weight: 750;
+  letter-spacing: 0.3px;
+
+  color: var(--hope-gold-light);
+}
+
+.hope-ia-subtitulo {
+  display: block;
+
+  font-size: 11px;
+  color: #c1c1c1;
+
+  margin-top: 2px;
+}
+
+.hope-ia-status {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+
+  margin-top: 5px;
+
+  font-size: 10px;
+  font-weight: 500;
+  color: #83dca2;
+}
+
+.hope-ia-status > span {
+  display: inline-block;
+
+  width: 7px;
+  height: 7px;
+
+  background: #4ade80;
+  border-radius: 50%;
+
+  box-shadow: 0 0 7px rgba(74, 222, 128, 0.45);
+}
+
+/* ==========================================
+   BOTÕES DO CABEÇALHO
+========================================== */
+
+.hope-ia-acoes {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  flex-shrink: 0;
+}
+
+.hope-ia-acoes button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 30px;
+  height: 34px;
+  padding: 0;
+
+  background: transparent;
+  color: #b5b5b5;
+
+  border: none;
+  border-radius: 8px;
+
+  transition:
+    background 0.2s ease,
+    color 0.2s ease;
+}
+
+.hope-ia-acoes button:hover {
+  background: rgba(212, 175, 55, 0.1);
+  color: var(--hope-gold-light);
+}
+
+.hope-ia-acoes button:last-child:hover {
+  background: rgba(239, 68, 68, 0.12);
+  color: #f87171;
+}
+
+.hope-ia-acoes button:disabled {
+  opacity: 0.35;
+}
+
+/* ==========================================
+   ÁREA DE MENSAGENS
+========================================== */
+
+.hope-ia-mensagens {
+  flex: 1;
+  min-height: 0;
+
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+
+  padding: 20px 15px;
+
+  overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior: contain;
+
+  background: radial-gradient(
+    ellipse at top right,
+    rgba(212, 175, 55, 0.035),
+    transparent 65%
+  );
+
+  scrollbar-width: thin;
+  scrollbar-color: #625331 #111111;
+}
+
+.hope-ia-mensagens::-webkit-scrollbar {
+  width: 5px;
+}
+
+.hope-ia-mensagens::-webkit-scrollbar-track {
+  background: #111111;
+}
+
+.hope-ia-mensagens::-webkit-scrollbar-thumb {
+  background: #625331;
+  border-radius: 10px;
+}
+
+/* ==========================================
+   MENSAGENS DO CHAT
+========================================== */
+
+.hope-ia-mensagem {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+
+  width: 100%;
+
+  animation: hopeIaMensagem 0.25s ease-out;
+}
+
+@keyframes hopeIaMensagem {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.hope-ia-avatar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+
+  width: 33px;
+  height: 33px;
+
+  background: #30291b;
+  color: var(--hope-gold-light);
+
+  border: 1px solid rgba(212, 175, 55, 0.2);
+
+  border-radius: 11px;
+}
+
+.hope-ia-balao {
+  min-width: 0;
+  max-width: calc(100% - 42px);
+
+  padding: 13px 15px;
+
+  font-size: 13px;
+  line-height: 1.75;
+
+  overflow-wrap: anywhere;
+  word-break: normal;
+}
+
+/* Mensagens da inteligência artificial */
+
+.hope-ia-mensagem-ia .hope-ia-balao {
+  background: #202020;
+  color: #ededed;
+
+  border: 1px solid #303030;
+  border-radius: 3px 15px 15px 15px;
+}
+
+/* Mensagens do administrador */
+
+.hope-ia-mensagem-usuario {
+  flex-direction: row-reverse;
+}
+
+.hope-ia-mensagem-usuario .hope-ia-avatar {
+  background: #292929;
+  color: #e7e7e7;
+  border-color: #414141;
+}
+
+.hope-ia-mensagem-usuario .hope-ia-balao {
+  background: linear-gradient(135deg, #e5c35b, #d4af37);
+
+  color: #16130c;
+  font-weight: 500;
+
+  border-radius: 15px 3px 15px 15px;
+}
+
+/* Mensagens de erro */
+
+.hope-ia-mensagem-erro .hope-ia-balao {
+  background: rgba(239, 68, 68, 0.09);
+  color: #fca5a5;
+
+  border: 1px solid rgba(239, 68, 68, 0.25);
+
+  border-radius: 3px 15px 15px 15px;
+}
+
+.hope-ia-mensagem-erro .hope-ia-avatar {
+  background: rgba(239, 68, 68, 0.1);
+  color: #f87171;
+  border-color: rgba(239, 68, 68, 0.25);
+}
+
+/* ==========================================
+   FORMATAÇÃO MARKDOWN
+========================================== */
+
+.hope-ia-balao p {
+  margin: 0 0 10px;
+  color: inherit;
+  font-size: inherit;
+  line-height: inherit;
+}
+
+.hope-ia-balao p:last-child {
+  margin-bottom: 0;
+}
+
+.hope-ia-mensagem-usuario .hope-ia-balao p {
+  white-space: pre-wrap;
+}
+
+.hope-ia-mensagem-ia .hope-ia-balao strong {
+  color: var(--hope-gold-light);
+  font-weight: 700;
+}
+
+.hope-ia-balao h1,
+.hope-ia-balao h2,
+.hope-ia-balao h3,
+.hope-ia-balao h4,
+.hope-ia-balao h5,
+.hope-ia-balao h6 {
+  margin: 15px 0 9px;
+  color: var(--hope-gold-light);
+  font-size: 15px;
+  line-height: 1.4;
+  font-weight: 700;
+}
+
+.hope-ia-balao ul,
+.hope-ia-balao ol {
+  margin: 10px 0;
+  padding-left: 20px;
+}
+
+.hope-ia-balao li {
+  margin-bottom: 7px;
+  color: inherit;
+}
+
+.hope-ia-balao li::marker {
+  color: var(--hope-gold);
+}
+
+.hope-ia-balao blockquote {
+  margin: 10px 0;
+  padding: 8px 12px;
+
+  border-left: 3px solid var(--hope-gold);
+
+  background: rgba(212, 175, 55, 0.05);
+  color: #cccccc;
+}
+
+.hope-ia-balao hr {
+  border: none;
+  border-top: 1px solid #3b3b3b;
+  margin: 15px 0;
+}
+
+.hope-ia-balao a {
+  color: var(--hope-gold-light);
+  text-decoration: underline;
+}
+
+.hope-ia-balao code {
+  background: #151515;
+  color: var(--hope-gold-light);
+
+  padding: 2px 5px;
+  border-radius: 4px;
+
+  font-size: 12px;
+}
+
+.hope-ia-balao pre {
+  max-width: 100%;
+  overflow-x: auto;
+
+  background: #151515;
+  border: 1px solid #353535;
+
+  padding: 12px;
+  border-radius: 8px;
+}
+
+.hope-ia-balao pre code {
+  padding: 0;
+}
+
+.hope-ia-balao img {
+  max-width: 100%;
+  height: auto;
+}
+
+/* ==========================================
+   PERÍODO DA ANÁLISE
+========================================== */
+
+.hope-ia-periodo {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+
+  margin-top: 14px;
+  padding-top: 10px;
+
+  border-top: 1px solid #393939;
+
+  font-size: 10px;
+  line-height: 1.5;
+  color: #b9aa82;
+}
+
+.hope-ia-periodo svg {
+  flex-shrink: 0;
+  color: var(--hope-gold);
+}
+
+/* ==========================================
+   SUGESTÕES DE PERGUNTAS
+========================================== */
+
+.hope-ia-sugestoes {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+
+  padding-left: 42px;
+}
+
+.hope-ia-sugestoes-titulo {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+
+  margin-bottom: 3px;
+
+  font-size: 12px;
+  font-weight: 600;
+
+  color: #c9b77f;
+}
+
+.hope-ia-sugestao {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+
+  width: 100%;
+  min-height: 47px;
+
+  padding: 12px;
+
+  background: rgba(212, 175, 55, 0.035);
+
+  border: 1px solid rgba(212, 175, 55, 0.22);
+
+  border-radius: 11px;
+
+  text-align: left;
+  color: #e6e6e6;
+
+  font-size: 12px;
+  font-weight: 500;
+
+  transition:
+    background 0.2s ease,
+    border-color 0.2s ease,
+    transform 0.2s ease;
+}
+
+.hope-ia-sugestao > svg {
+  color: var(--hope-gold);
+  flex-shrink: 0;
+}
+
+.hope-ia-sugestao > span {
+  flex: 1;
+}
+
+.hope-ia-sugestao:hover {
+  background: rgba(212, 175, 55, 0.1);
+  border-color: var(--hope-gold);
+  transform: translateX(3px);
+}
+
+.hope-ia-sugestao:active {
+  transform: scale(0.98);
+}
+
+/* ==========================================
+   INDICADOR DE CARREGAMENTO
+========================================== */
+
+.hope-ia-carregamento {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.hope-ia-pensando {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+
+  padding: 12px 14px;
+
+  background: #202020;
+  border: 1px solid #333333;
+  border-radius: 3px 12px 12px 12px;
+
+  font-size: 12px;
+  color: #c9c9c9;
+}
+
+.hope-ia-pensando svg {
+  color: var(--hope-gold);
+  flex-shrink: 0;
+}
+
+.hope-ia-spinner {
+  animation: hopeIaGirar 0.9s linear infinite;
+}
+
+@keyframes hopeIaGirar {
+  from {
+    transform: rotate(0deg);
+  }
+
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* ==========================================
+   RODAPÉ DO CHAT
+========================================== */
+
+.hope-ia-footer {
+  flex-shrink: 0;
+
+  padding: 14px 15px 12px;
+
+  background: #191919;
+
+  border-top: 1px solid rgba(212, 175, 55, 0.18);
+}
+
+.hope-ia-form {
+  display: flex;
+  align-items: flex-end;
+  gap: 9px;
+
+  width: 100%;
+  margin: 0;
+}
+
+.hope-ia-form textarea {
+  flex: 1;
+  min-width: 0;
+
+  width: 100%;
+  min-height: 48px;
+  max-height: 110px;
+
+  margin: 0;
+  padding: 13px;
+
+  background: #252525;
+  color: #f5f5f5;
+
+  border: 1px solid #414141;
+  border-radius: 12px;
+
+  font-family: inherit;
+  font-size: 13px;
+  line-height: 20px;
+
+  resize: none;
+
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.hope-ia-form textarea::placeholder {
+  color: #999999;
+  opacity: 1;
+}
+
+.hope-ia-form textarea:focus {
+  outline: none;
+
+  border-color: var(--hope-gold);
+
+  box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.08);
+}
+
+.hope-ia-form textarea:disabled {
+  opacity: 0.65;
+}
+
+/* ==========================================
+   BOTÃO DE ENVIAR
+========================================== */
+
+.hope-ia-enviar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+
+  width: 48px;
+  height: 48px;
+  padding: 0;
+
+  border: none;
+  border-radius: 12px;
+
+  background: linear-gradient(145deg, #f0d477, #d4af37);
+
+  color: #111111;
+
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.hope-ia-enviar:hover:not(:disabled) {
+  transform: translateY(-2px);
+
+  box-shadow: 0 5px 15px rgba(212, 175, 55, 0.25);
+}
+
+.hope-ia-enviar:active:not(:disabled) {
+  transform: scale(0.95);
+}
+
+.hope-ia-enviar:disabled {
+  background: #353535;
+  color: #858585;
+  box-shadow: none;
+}
+
+/* ==========================================
+   AVISO SOBRE INTELIGÊNCIA ARTIFICIAL
+========================================== */
+
+.hope-ia-aviso {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+
+  margin-top: 10px;
+
+  font-size: 10px;
+  line-height: 1.5;
+  text-align: center;
+
+  color: #a0a0a0;
+}
+
+.hope-ia-aviso svg {
+  flex-shrink: 0;
+  color: #b8a36b;
+}
+
+/* ==========================================
+   HOPE IA - AJUSTES VISUAIS FINAIS
+========================================== */
+
+.hope-ia-container .hope-ia-chat {
+  width: 460px;
+  height: 660px;
+  max-width: calc(100vw - 32px);
+  max-height: calc(100dvh - 120px);
+}
+
+/* Corrigir interferências do CSS global */
+
+.hope-ia-container .hope-ia-header {
+  position: relative;
+  inset: auto;
+  width: 100%;
+  height: auto;
+  min-height: 0;
+  max-height: none;
+  padding: 14px 16px;
+  margin: 0;
+  box-shadow: none;
+  border-radius: 0;
+  border-top: none;
+  border-bottom: 1px solid #55462c;
+  background: linear-gradient(135deg, #242117, #171717);
+}
+
+.hope-ia-container .hope-ia-header::before,
+.hope-ia-container .hope-ia-header::after {
+  display: none;
+  content: none;
+}
+
+.hope-ia-container .hope-ia-identidade {
+  margin: 0;
+  padding: 0;
+}
+
+.hope-ia-container .hope-ia-identidade h3 {
+  font-size: 19px;
+  margin: 0;
+  padding: 0;
+  line-height: 1.3;
+}
+
+.hope-ia-container .hope-ia-logo {
+  width: 44px;
+  height: 44px;
+}
+
+/* Melhor aproveitamento do espaço */
+
+.hope-ia-container .hope-ia-mensagens {
+  flex: 1 1 0;
+  min-height: 0;
+  padding: 16px;
+  gap: 14px;
+  overflow-y: auto;
+}
+
+.hope-ia-container .hope-ia-mensagem,
+.hope-ia-container .hope-ia-sugestoes {
+  flex-shrink: 0;
+}
+
+.hope-ia-container .hope-ia-balao {
+  font-size: 14px;
+  line-height: 1.65;
+}
+
+/* Sugestões em duas colunas */
+
+.hope-ia-container .hope-ia-sugestoes {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  padding: 0;
+}
+
+.hope-ia-container .hope-ia-sugestoes-titulo {
+  grid-column: 1 / -1;
+  font-size: 12px;
+  margin-bottom: 3px;
+}
+
+.hope-ia-container .hope-ia-sugestao {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+
+  min-height: 82px;
+  padding: 12px;
+  gap: 8px;
+
+  background: #1c1a15;
+  border: 1px solid #51452b;
+  border-radius: 12px;
+
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+.hope-ia-container .hope-ia-sugestao svg:first-child {
+  width: 22px;
+  height: 22px;
+}
+
+.hope-ia-container .hope-ia-sugestao svg:last-child {
+  display: none;
+}
+
+.hope-ia-container .hope-ia-sugestao:hover {
+  transform: translateY(-2px);
+  background: #292419;
+  border-color: #d4af37;
+}
+
+/* Rodapé mais compacto */
+
+.hope-ia-container .hope-ia-footer {
+  position: relative;
+  inset: auto;
+  width: 100%;
+  height: auto;
+  min-height: 0;
+  margin: 0;
+  padding: 12px;
+  border-radius: 0;
+  background: #191919;
+  box-shadow: none;
+}
+
+.hope-ia-container .hope-ia-form {
+  margin: 0;
+  padding: 0;
+}
+
+.hope-ia-container .hope-ia-form textarea {
+  min-height: 44px;
+  padding: 11px 12px;
+  font-size: 13px;
+  box-shadow: none;
+}
+
+.hope-ia-container .hope-ia-enviar {
+  width: 44px;
+  height: 44px;
+}
+
+.hope-ia-container .hope-ia-aviso {
+  margin-top: 8px;
+  font-size: 10px;
+  line-height: 1.4;
+}
+
+.hope-ia-container .hope-ia-aviso span {
+  font-size: inherit;
+  line-height: inherit;
+  color: #999999;
+}
+
+/* Ajustes para celular */
+
+@media (max-width: 480px) {
+  .hope-ia-container .hope-ia-chat {
+    width: calc(100vw - 24px);
+    max-width: none;
+    max-height: calc(100dvh - 100px);
+  }
+
+  .hope-ia-container .hope-ia-header {
+    padding: 12px 10px;
+  }
+
+  .hope-ia-container .hope-ia-mensagens {
+    padding: 12px;
+  }
+
+  .hope-ia-container .hope-ia-sugestao {
+    min-height: 75px;
+    padding: 10px;
+  }
+
+  .hope-ia-container .hope-ia-form textarea {
+    font-size: 16px;
+  }
+}
+
+/* ==========================================
+   RESPONSIVIDADE - TABLETS
+========================================== */
+
+@media (max-width: 768px) {
+  .hope-ia-container {
+    right: 18px;
+    bottom: 18px;
+  }
+
+  .hope-ia-chat {
+    width: 410px;
+    max-width: calc(100vw - 36px);
+    height: 620px;
+    bottom: 78px;
+  }
+
+  .hope-ia-flutuante {
+    width: 60px;
+    height: 60px;
+  }
+}
+
+/* ==========================================
+   RESPONSIVIDADE - CELULARES
+========================================== */
+
+@media (max-width: 480px) {
+  .hope-ia-container {
+    right: 12px;
+
+    bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .hope-ia-chat {
+    right: 0;
+    bottom: 70px;
+
+    width: calc(100vw - 24px);
+    max-width: none;
+
+    height: 620px;
+    max-height: calc(100dvh - 100px - env(safe-area-inset-bottom, 0px));
+
+    border-radius: 17px;
+  }
+
+  .hope-ia-flutuante {
+    width: 56px;
+    height: 56px;
+  }
+
+  .hope-ia-header {
+    padding: 14px 10px;
+    gap: 6px;
+  }
+
+  .hope-ia-identidade {
+    gap: 9px;
+  }
+
+  .hope-ia-logo {
+    width: 40px;
+    height: 40px;
+    border-radius: 11px;
+  }
+
+  .hope-ia-identidade h3 {
+    font-size: 17px;
+  }
+
+  .hope-ia-subtitulo {
+    font-size: 10px;
+  }
+
+  .hope-ia-acoes {
+    gap: 1px;
+  }
+
+  .hope-ia-acoes button {
+    width: 27px;
+    height: 32px;
+  }
+
+  .hope-ia-mensagens {
+    padding: 15px 10px;
+    gap: 15px;
+  }
+
+  .hope-ia-balao {
+    font-size: 13px;
+    padding: 11px 12px;
+  }
+
+  .hope-ia-sugestoes {
+    padding-left: 0;
+  }
+
+  .hope-ia-footer {
+    padding: 12px 10px;
+  }
+
+  .hope-ia-form textarea {
+    font-size: 16px;
+  }
+
+  .hope-ia-aviso {
+    font-size: 9px;
+  }
+}
+
+/* ==========================================
+   ACESSIBILIDADE - REDUZIR ANIMAÇÕES
+========================================== */
+
+@media (prefers-reduced-motion: reduce) {
+  .hope-ia-container *,
+  .hope-ia-container *::before,
+  .hope-ia-container *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
