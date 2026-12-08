@@ -1,167 +1,109 @@
+const NOME_APP = "Barbearia Hope";
+
 // =====================================================
-// SERVICE WORKER - BARBEARIA HOPE
+// INSTALAÇÃO
 // =====================================================
 
-self.addEventListener("install", event => {
-
-    event.waitUntil(
-        self.skipWaiting()
-    );
-
-});
-
-self.addEventListener("activate", event => {
-
-    event.waitUntil(
-        self.clients.claim()
-    );
-
+self.addEventListener("install", (event) => {
+  event.waitUntil(self.skipWaiting());
 });
 
 // =====================================================
-// RECEBER NOTIFICACOES PUSH
+// ATIVAÇÃO
 // =====================================================
 
-self.addEventListener("push", event => {
+self.addEventListener("activate", (event) => {
+  event.waitUntil(self.clients.claim());
+});
 
-    let dados = {};
+// =====================================================
+// RECEBER NOTIFICAÇÃO PUSH
+// =====================================================
 
-    if (event.data) {
+self.addEventListener("push", (event) => {
+  let dados = {};
 
-        try {
-
-            dados = event.data.json();
-
-        } catch {
-
-            dados = {
-                mensagem: event.data.text()
-            };
-
-        }
-
-    }
-
-    const titulo =
-        dados.titulo || "Barbearia Hope";
-
-    const opcoes = {
-
-        body:
-            dados.mensagem ||
-            "Você possui uma nova notificação.",
-
-        tag:
-            dados.tag || "hope-notificacao",
-
-        renotify: false,
-
-        data: {
-
-            url: dados.url || "/",
-
-            id: dados.id || null
-
-        },
-
-        actions: [
-
-            {
-                action: "abrir",
-                title: "Abrir Barbearia Hope"
-            }
-
-        ]
-
+  try {
+    dados = event.data ? event.data.json() : {};
+  } catch (error) {
+    dados = {
+      body: event.data?.text() || "",
     };
+  }
 
-    event.waitUntil(
+  const titulo = dados.title || dados.titulo || NOME_APP;
 
-        self.registration.showNotification(
+  const mensagem =
+    dados.body || dados.mensagem || "Você possui uma nova notificação.";
 
-            titulo,
+  const opcoes = {
+    body: mensagem,
 
-            opcoes
+    tag: dados.tag || undefined,
 
-        )
+    renotify: false,
 
-    );
+    vibrate: [200, 100, 200],
 
+    data: {
+      url: dados.url || dados.link || dados.data?.url || "/",
+    },
+
+    actions: [
+      {
+        action: "abrir",
+        title: "Abrir Barbearia Hope",
+      },
+      {
+        action: "fechar",
+        title: "Fechar",
+      },
+    ],
+  };
+
+  event.waitUntil(self.registration.showNotification(titulo, opcoes));
 });
 
 // =====================================================
-// CLICAR NA NOTIFICACAO
+// CLIQUE NA NOTIFICAÇÃO
 // =====================================================
 
-self.addEventListener(
-    "notificationclick",
-    event => {
+self.addEventListener("notificationclick", (event) => {
+  event.notification.close();
 
-        event.notification.close();
+  if (event.action === "fechar") {
+    return;
+  }
 
-        event.waitUntil(
+  event.waitUntil(
+    (async () => {
+      let destino = new URL("/", self.location.origin);
 
-            (async () => {
-
-                let destino = new URL(
-                    "/",
-                    self.location.origin
-                );
-
-                try {
-
-                    const url = new URL(
-
-                        event.notification.data?.url || "/",
-
-                        self.location.origin
-
-                    );
-
-                    if (
-                        url.origin ===
-                        self.location.origin
-                    ) {
-
-                        destino = url;
-
-                    }
-
-                } catch {
-
-                    // Utilizar a pagina inicial.
-
-                }
-
-                const janelas =
-                    await self.clients.matchAll({
-
-                        type: "window",
-
-                        includeUncontrolled: true
-
-                    });
-
-                for (const janela of janelas) {
-
-                    if (
-                        new URL(janela.url).origin ===
-                        self.location.origin
-                    ) {
-
-                        return janela.focus();
-
-                    }
-
-                }
-
-                return self.clients.openWindow(
-                    destino.href
-                );
-
-            })()
-
+      try {
+        const url = new URL(
+          event.notification.data?.url || "/",
+          self.location.origin,
         );
 
-    }
-);
+        if (url.origin === self.location.origin) {
+          destino = url;
+        }
+      } catch (error) {
+        console.error("URL da notificação inválida.");
+      }
+
+      const janelas = await self.clients.matchAll({
+        type: "window",
+        includeUncontrolled: true,
+      });
+
+      for (const janela of janelas) {
+        if (janela.url === destino.href && "focus" in janela) {
+          return janela.focus();
+        }
+      }
+
+      return self.clients.openWindow(destino.href);
+    })(),
+  );
+});
