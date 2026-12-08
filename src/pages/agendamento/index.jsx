@@ -1,25 +1,25 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
-import './agendamento.css';
-import CheckoutOnline from './CheckoutOnline';
-import logoHope from '../../assets/logo_login.png';
+import { useEffect, useMemo, useRef, useState } from "react";
+import { useNavigate } from "react-router-dom";
+import "./agendamento.css";
+import CheckoutOnline from "./CheckoutOnline";
+import logoHope from "../../assets/logo_login.png";
 
-const API_URL = 'http://localhost:3333';
+const API_URL = "http://localhost:3333";
 
 /* =========================================================
    FUNÇÕES AUXILIARES
 ========================================================= */
 
 function formatarData(data) {
-  if (!data) return '';
+  if (!data) return "";
 
-  const [ano, mes, dia] = data.split('-');
+  const [ano, mes, dia] = data.split("-");
 
   return `${dia}/${mes}/${ano}`;
 }
 
 function criarDataLocal(data) {
-  const [ano, mes, dia] = data.split('-').map(Number);
+  const [ano, mes, dia] = data.split("-").map(Number);
 
   return new Date(ano, mes - 1, dia);
 }
@@ -27,13 +27,9 @@ function criarDataLocal(data) {
 function dataParaString(data) {
   const ano = data.getFullYear();
 
-  const mes = String(
-    data.getMonth() + 1
-  ).padStart(2, '0');
+  const mes = String(data.getMonth() + 1).padStart(2, "0");
 
-  const dia = String(
-    data.getDate()
-  ).padStart(2, '0');
+  const dia = String(data.getDate()).padStart(2, "0");
 
   return `${ano}-${mes}-${dia}`;
 }
@@ -42,153 +38,150 @@ function gerarCalendario(mesAtual) {
   const ano = mesAtual.getFullYear();
   const mes = mesAtual.getMonth();
 
-  const primeiroDia = new Date(
-    ano,
-    mes,
-    1
-  );
+  const primeiroDia = new Date(ano, mes, 1);
 
-  const ultimoDia = new Date(
-    ano,
-    mes + 1,
-    0
-  );
+  const ultimoDia = new Date(ano, mes + 1, 0);
 
-  const diasNoMes =
-    ultimoDia.getDate();
+  const diasNoMes = ultimoDia.getDate();
 
-  const primeiroDiaSemana =
-    (primeiroDia.getDay() + 6) % 7;
+  const primeiroDiaSemana = (primeiroDia.getDay() + 6) % 7;
 
   const dias = [];
 
-  for (
-    let i = 0;
-    i < primeiroDiaSemana;
-    i++
-  ) {
+  for (let i = 0; i < primeiroDiaSemana; i++) {
     dias.push(null);
   }
 
-  for (
-    let dia = 1;
-    dia <= diasNoMes;
-    dia++
-  ) {
-    dias.push(
-      new Date(
-        ano,
-        mes,
-        dia
-      )
-    );
+  for (let dia = 1; dia <= diasNoMes; dia++) {
+    dias.push(new Date(ano, mes, dia));
   }
 
   return dias;
 }
 
-function converterDuracaoParaMinutos(
-  duracao
-) {
+function converterDuracaoParaMinutos(duracao) {
   if (!duracao) {
     return 30;
   }
 
-  if (
-    typeof duracao === 'number'
-  ) {
+  if (typeof duracao === "number") {
     return duracao;
   }
 
-  const texto =
-    String(duracao);
+  const texto = String(duracao);
 
-  if (!texto.includes(':')) {
+  if (!texto.includes(":")) {
     return Number(texto) || 30;
   }
 
-  const partes =
-    texto
-      .split(':')
-      .map(Number);
+  const partes = texto.split(":").map(Number);
 
-  const horas =
-    partes[0] || 0;
+  const horas = partes[0] || 0;
 
-  const minutos =
-    partes[1] || 0;
+  const minutos = partes[1] || 0;
 
-  return (
-    horas * 60 +
-    minutos
-  );
+  return horas * 60 + minutos;
 }
 
-function montarDataHora(
-  data,
-  hora
-) {
+function montarDataHora(data, hora) {
   if (!data || !hora) {
     return null;
   }
 
-  const horaCompleta =
-    hora.length === 5
-      ? `${hora}:00`
-      : hora;
+  const horaCompleta = hora.length === 5 ? `${hora}:00` : hora;
 
   return `${data} ${horaCompleta}`;
 }
 
 function formatarPreco(valor) {
-  const numero =
-    Number(valor) || 0;
+  const numero = Number(valor) || 0;
 
-  return numero.toLocaleString(
-    'pt-BR',
-    {
-      style: 'currency',
-      currency: 'BRL',
-    }
-  );
+  return numero.toLocaleString("pt-BR", {
+    style: "currency",
+    currency: "BRL",
+  });
 }
 
-function extrairDataBanco(
-  dataHora
-) {
+function extrairDataBanco(dataHora) {
   if (!dataHora) {
-    return '';
+    return "";
   }
 
-  const texto =
-    String(dataHora);
+  const texto = String(dataHora);
 
   return texto.slice(0, 10);
 }
 
-function extrairHoraBanco(
-  dataHora
-) {
+function extrairHoraBanco(dataHora) {
   if (!dataHora) {
-    return '';
+    return "";
   }
 
-  const texto =
-    String(dataHora);
+  const texto = String(dataHora);
 
-  if (texto.includes('T')) {
-    return texto
-      .split('T')[1]
-      .slice(0, 5);
+  if (texto.includes("T")) {
+    return texto.split("T")[1].slice(0, 5);
   }
 
-  if (texto.includes(' ')) {
-    return texto
-      .split(' ')[1]
-      .slice(0, 5);
+  if (texto.includes(" ")) {
+    return texto.split(" ")[1].slice(0, 5);
   }
 
-  return '';
+  return "";
+}
+
+function identificarEstiloServico(nomeServico) {
+  const nome = String(nomeServico || "")
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "");
+
+  if (
+    nome.includes("combo") ||
+    (nome.includes("corte") && nome.includes("barba"))
+  ) {
+    return "service-combo";
+  }
+
+  if (nome.includes("barba")) {
+    return "service-barba";
+  }
+
+  if (
+    nome.includes("tattoo") ||
+    nome.includes("freestyle") ||
+    nome.includes("desenho") ||
+    nome.includes("risco") ||
+    nome.includes("tratamento") ||
+    nome.includes("pigmentação") ||
+    nome.includes("pigmentacao")
+  ) {
+    return "service-tratamentos";
+  }
+
+  if (
+    nome.includes("corte") ||
+    nome.includes("degrade") ||
+    nome.includes("cabelo")
+  ) {
+    return "service-corte";
+  }
+
+  return "service-tratamentos";
+}
+
+function identificarIconeServico(nomeServico) {
+  const estilo = identificarEstiloServico(nomeServico);
+
+  if (estilo === "service-barba") {
+    return "◈";
+  }
+
+  if (estilo === "service-tratamentos") {
+    return "◆";
+  }
+
+  return "✂";
 }
 
 /* =========================================================
@@ -197,100 +190,53 @@ function extrairHoraBanco(
 
 function AppAgendamento() {
   const [checkout, setCheckout] = useState(null);
-  const navigate =
-    useNavigate();
+  const navigate = useNavigate();
 
-  const hoje =
-    new Date();
+  const hoje = new Date();
 
   /* =======================================================
      DADOS DA API
   ======================================================= */
 
-  const [
-    barbeiros,
-    setBarbeiros,
-  ] = useState([]);
+  const [barbeiros, setBarbeiros] = useState([]);
 
-  const [
-    servicos,
-    setServicos,
-  ] = useState([]);
+  const [servicos, setServicos] = useState([]);
 
-  const [
-    barbeirosServicos,
-    setBarbeirosServicos,
-  ] = useState([]);
+  const [barbeirosServicos, setBarbeirosServicos] = useState([]);
 
-  const [
-    horariosDisponiveis,
-    setHorariosDisponiveis,
-  ] = useState([]);
+  const [horariosDisponiveis, setHorariosDisponiveis] = useState([]);
 
   /* =======================================================
      CARREGAMENTOS
   ======================================================= */
 
-  const [
-    carregandoDados,
-    setCarregandoDados,
-  ] = useState(true);
+  const [carregandoDados, setCarregandoDados] = useState(true);
 
-  const [
-    carregandoHorarios,
-    setCarregandoHorarios,
-  ] = useState(false);
+  const [carregandoHorarios, setCarregandoHorarios] = useState(false);
 
-  const [
-    salvandoAgendamento,
-    setSalvandoAgendamento,
-  ] = useState(false);
+  const [salvandoAgendamento, setSalvandoAgendamento] = useState(false);
 
-  const [
-    cancelandoAgendamento,
-    setCancelandoAgendamento,
-  ] = useState(false);
+  const [cancelandoAgendamento, setCancelandoAgendamento] = useState(false);
 
   /* =======================================================
      CALENDÁRIO
   ======================================================= */
 
-  const [
-    mesAtual,
-    setMesAtual,
-  ] = useState(
-    new Date(
-      hoje.getFullYear(),
-      hoje.getMonth(),
-      1
-    )
+  const [mesAtual, setMesAtual] = useState(
+    new Date(hoje.getFullYear(), hoje.getMonth(), 1),
   );
 
-  const [
-    dataSelecionada,
-    setDataSelecionada,
-  ] = useState(
-    dataParaString(hoje)
-  );
+  const [dataSelecionada, setDataSelecionada] = useState(dataParaString(hoje));
 
   /* =======================================================
      SELEÇÕES
   ======================================================= */
 
-  const [
-    barbeiroSelecionado,
-    setBarbeiroSelecionado,
-  ] = useState(null);
+  const [barbeiroSelecionado, setBarbeiroSelecionado] = useState(null);
 
-  const [
-    servicoSelecionado,
-    setServicoSelecionado,
-  ] = useState(null);
+  const [servicoSelecionado, setServicoSelecionado] = useState(null);
 
-  const [
-    horarioSelecionado,
-    setHorarioSelecionado,
-  ] = useState(null);
+  const [horarioSelecionado, setHorarioSelecionado] = useState(null);
 
   /* =======================================================
      USUÁRIO
@@ -311,56 +257,30 @@ function AppAgendamento() {
     }
   });
 
-  const [
-    menuUsuario,
-    setMenuUsuario,
-  ] = useState(false);
+  const [menuUsuario, setMenuUsuario] = useState(false);
 
   /* =======================================================
      AGENDAMENTO
   ======================================================= */
 
-  const [
-    agendamento,
-    setAgendamento,
-  ] = useState(null);
+  const [agendamento, setAgendamento] = useState(null);
 
-  const [
-    modalConfirmacao,
-    setModalConfirmacao,
-  ] = useState(false);
+  const [modalConfirmacao, setModalConfirmacao] = useState(false);
 
-  const [
-    modalCancelamento,
-    setModalCancelamento,
-  ] = useState(false);
+  const [modalCancelamento, setModalCancelamento] = useState(false);
 
-  const [
-    modoReagendamento,
-    setModoReagendamento,
-  ] = useState(false);
+  const [modoReagendamento, setModoReagendamento] = useState(false);
 
   /* =======================================================
      CALENDÁRIO
   ======================================================= */
 
-  const diasCalendario =
-    useMemo(
-      () =>
-        gerarCalendario(
-          mesAtual
-        ),
-      [mesAtual]
-    );
+  const diasCalendario = useMemo(() => gerarCalendario(mesAtual), [mesAtual]);
 
-  const nomeMes =
-    mesAtual.toLocaleDateString(
-      'pt-BR',
-      {
-        month: 'long',
-        year: 'numeric',
-      }
-    );
+  const nomeMes = mesAtual.toLocaleDateString("pt-BR", {
+    month: "long",
+    year: "numeric",
+  });
 
   /* =======================================================
      USUÁRIO LOGADO
@@ -368,108 +288,61 @@ function AppAgendamento() {
 
   function obterUsuarioLogado() {
     try {
-      const usuarioSalvo =
-        localStorage.getItem(
-          'usuario'
-        );
+      const usuarioSalvo = localStorage.getItem("usuario");
 
       if (!usuarioSalvo) {
         return null;
       }
 
-      return JSON.parse(
-        usuarioSalvo
-      );
+      return JSON.parse(usuarioSalvo);
     } catch (error) {
-      console.error(
-        'Erro ao ler usuário:',
-        error
-      );
+      console.error("Erro ao ler usuário:", error);
 
       return null;
     }
   }
 
-  const usuarioLogado =
-    obterUsuarioLogado();
+  const usuarioLogado = obterUsuarioLogado();
 
   const nomeUsuario =
-    usuarioLogado?.usuario_nome ||
-    usuarioLogado?.nome ||
-    'Cliente';
+    usuarioLogado?.usuario_nome || usuarioLogado?.nome || "Cliente";
 
   /* =======================================================
      SERVIÇO E BARBEIRO ATUAIS
   ======================================================= */
 
-  const servicoAtual =
-    servicos.find(
-      (servico) =>
-        Number(servico.id) ===
-        Number(
-          servicoSelecionado
-        )
-    );
+  const servicoAtual = servicos.find(
+    (servico) => Number(servico.id) === Number(servicoSelecionado),
+  );
 
-  const barbeiroAtual =
-    barbeiros.find(
-      (barbeiro) =>
-        Number(barbeiro.id) ===
-        Number(
-          barbeiroSelecionado
-        )
-    );
+  const barbeiroAtual = barbeiros.find(
+    (barbeiro) => Number(barbeiro.id) === Number(barbeiroSelecionado),
+  );
 
   /* =======================================================
      SERVIÇOS DO BARBEIRO
   ======================================================= */
 
-  const servicosDoBarbeiro =
-    useMemo(() => {
-      if (
-        !barbeiroSelecionado
-      ) {
-        return [];
-      }
+  const servicosDoBarbeiro = useMemo(() => {
+    if (!barbeiroSelecionado) {
+      return [];
+    }
 
-      const idsServicos =
-        barbeirosServicos
-          .filter(
-            (item) =>
-              Number(
-                item.usuario_id
-              ) ===
-              Number(
-                barbeiroSelecionado
-              )
-          )
-          .map(
-            (item) =>
-              Number(
-                item.servico_id
-              )
-          );
+    const idsServicos = barbeirosServicos
+      .filter((item) => Number(item.usuario_id) === Number(barbeiroSelecionado))
+      .map((item) => Number(item.servico_id));
 
-      return servicos.filter(
-        (servico) =>
-          idsServicos.includes(
-            Number(servico.id)
-          )
-      );
-    }, [
-      barbeiroSelecionado,
-      barbeirosServicos,
-      servicos,
-    ]);
+    return servicos.filter((servico) =>
+      idsServicos.includes(Number(servico.id)),
+    );
+  }, [barbeiroSelecionado, barbeirosServicos, servicos]);
 
   /* =======================================================
      TOKEN
   ======================================================= */
 
   function pegarToken() {
-    return localStorage.getItem(
-      'token'
-    );
+    return localStorage.getItem("token");
   }
 
   /* =======================================================
@@ -477,15 +350,12 @@ function AppAgendamento() {
   ======================================================= */
 
   function criarHeaders() {
-    const token =
-      pegarToken();
+    const token = pegarToken();
 
     return {
-      'Content-Type':
-        'application/json',
+      "Content-Type": "application/json",
 
-      Authorization:
-        `Bearer ${token}`,
+      Authorization: `Bearer ${token}`,
     };
   }
 
@@ -493,22 +363,13 @@ function AppAgendamento() {
      TRATAR ERRO DE AUTENTICAÇÃO
   ======================================================= */
 
-  function verificarAutenticacao(
-    resposta
-  ) {
-    if (
-      resposta.status === 401 ||
-      resposta.status === 403
-    ) {
-      localStorage.removeItem(
-        'token'
-      );
+  function verificarAutenticacao(resposta) {
+    if (resposta.status === 401 || resposta.status === 403) {
+      localStorage.removeItem("token");
 
-      localStorage.removeItem(
-        'usuario'
-      );
+      localStorage.removeItem("usuario");
 
-      navigate('/login');
+      navigate("/login");
 
       return false;
     }
@@ -524,197 +385,122 @@ function AppAgendamento() {
     try {
       setCarregandoDados(true);
 
-      const token =
-        pegarToken();
+      const token = pegarToken();
 
       if (!token) {
-        navigate('/login');
+        navigate("/login");
         return;
       }
 
-      const headers =
-        criarHeaders();
+      const headers = criarHeaders();
 
-      const [
-        respostaBarbeiros,
-        respostaServicos,
-        respostaVinculos,
-      ] = await Promise.all([
-        fetch(
-          `${API_URL}/barbeiros?ativos=true`,
-          {
-            method: 'GET',
+      const [respostaBarbeiros, respostaServicos, respostaVinculos] =
+        await Promise.all([
+          fetch(`${API_URL}/barbeiros?ativos=true`, {
+            method: "GET",
             headers,
-          }
-        ),
+          }),
 
-        fetch(
-          `${API_URL}/servicos`,
-          {
-            method: 'GET',
+          fetch(`${API_URL}/servicos`, {
+            method: "GET",
             headers,
-          }
-        ),
+          }),
 
-        fetch(
-          `${API_URL}/barbeiros_servicos`,
-          {
-            method: 'GET',
+          fetch(`${API_URL}/barbeiros_servicos`, {
+            method: "GET",
             headers,
-          }
-        ),
-      ]);
+          }),
+        ]);
 
-      if (
-        !verificarAutenticacao(
-          respostaBarbeiros
-        )
-      ) {
+      if (!verificarAutenticacao(respostaBarbeiros)) {
         return;
       }
 
-      if (
-        !verificarAutenticacao(
-          respostaServicos
-        )
-      ) {
+      if (!verificarAutenticacao(respostaServicos)) {
         return;
       }
 
-      if (
-        !verificarAutenticacao(
-          respostaVinculos
-        )
-      ) {
+      if (!verificarAutenticacao(respostaVinculos)) {
         return;
       }
 
-      const dadosBarbeiros =
-        await respostaBarbeiros.json();
+      const dadosBarbeiros = await respostaBarbeiros.json();
 
-      const dadosServicos =
-        await respostaServicos.json();
+      const dadosServicos = await respostaServicos.json();
 
-      const dadosVinculos =
-        await respostaVinculos.json();
+      const dadosVinculos = await respostaVinculos.json();
 
-      if (
-        !respostaBarbeiros.ok
-      ) {
+      if (!respostaBarbeiros.ok) {
         throw new Error(
           dadosBarbeiros.message ||
-          dadosBarbeiros.mensagem ||
-          'Erro ao carregar barbeiros.'
+            dadosBarbeiros.mensagem ||
+            "Erro ao carregar barbeiros.",
         );
       }
 
-      if (
-        !respostaServicos.ok
-      ) {
+      if (!respostaServicos.ok) {
         throw new Error(
           dadosServicos.message ||
-          dadosServicos.mensagem ||
-          'Erro ao carregar serviços.'
+            dadosServicos.mensagem ||
+            "Erro ao carregar serviços.",
         );
       }
 
-      if (
-        !respostaVinculos.ok
-      ) {
+      if (!respostaVinculos.ok) {
         throw new Error(
           dadosVinculos.message ||
-          dadosVinculos.mensagem ||
-          'Erro ao carregar os serviços dos barbeiros.'
+            dadosVinculos.mensagem ||
+            "Erro ao carregar os serviços dos barbeiros.",
         );
       }
 
-      const listaBarbeiros =
-        Array.isArray(
-          dadosBarbeiros.dados
-        )
-          ? dadosBarbeiros.dados
-          : [];
+      const listaBarbeiros = Array.isArray(dadosBarbeiros.dados)
+        ? dadosBarbeiros.dados
+        : [];
 
-      const listaServicos =
-        Array.isArray(
-          dadosServicos.dados
-        )
-          ? dadosServicos.dados
-          : [];
+      const listaServicos = Array.isArray(dadosServicos.dados)
+        ? dadosServicos.dados
+        : [];
 
-      const listaVinculos =
-        Array.isArray(
-          dadosVinculos.dados
-        )
-          ? dadosVinculos.dados
-          : [];
+      const listaVinculos = Array.isArray(dadosVinculos.dados)
+        ? dadosVinculos.dados
+        : [];
 
       setBarbeiros(
         listaBarbeiros
-          .filter(
-            (barbeiro) =>
-              Number(barbeiro.usuario_ativo) === 1
-          )
+          .filter((barbeiro) => Number(barbeiro.usuario_ativo) === 1)
           .map((barbeiro) => ({
             id: Number(barbeiro.usuario_id),
 
             nome: barbeiro.usuario_nome,
 
-            especialidade:
-              barbeiro.barbeiro_especialidade ||
-              'Barbeiro',
+            especialidade: barbeiro.barbeiro_especialidade || "Barbeiro",
 
-            foto:
-              barbeiro.barbeiro_foto || null,
-          }))
+            foto: barbeiro.barbeiro_foto || null,
+          })),
       );
 
       setServicos(
         listaServicos
-          .filter(
-            (servico) =>
-              Number(
-                servico.servico_ativo
-              ) === 1
-          )
-          .map(
-            (servico) => ({
-              id: Number(
-                servico.servico_id
-              ),
+          .filter((servico) => Number(servico.servico_ativo) === 1)
+          .map((servico) => ({
+            id: Number(servico.servico_id),
 
-              nome:
-                servico.servico_nome,
+            nome: servico.servico_nome,
 
-              duracao:
-                converterDuracaoParaMinutos(
-                  servico.servico_duracao
-                ),
+            duracao: converterDuracaoParaMinutos(servico.servico_duracao),
 
-              preco:
-                Number(
-                  servico.servico_preco
-                ) || 0,
+            preco: Number(servico.servico_preco) || 0,
 
-              descricao:
-                servico.servico_descricao ||
-                '',
-            })
-          )
+            descricao: servico.servico_descricao || "",
+          })),
       );
 
-      setBarbeirosServicos(
-        listaVinculos
-      );
+      setBarbeirosServicos(listaVinculos);
     } catch (error) {
-      console.error(
-        'Erro ao carregar dados:',
-        error
-      );
+      console.error("Erro ao carregar dados:", error);
 
-      alert(
-        error.message
-      );
+      alert(error.message);
     } finally {
       setCarregandoDados(false);
     }
@@ -726,159 +512,87 @@ function AppAgendamento() {
 
   async function carregarAgendamentoCliente() {
     try {
-      const token =
-        pegarToken();
+      const token = pegarToken();
 
-      const usuario =
-        obterUsuarioLogado();
+      const usuario = obterUsuarioLogado();
 
-      if (
-        !token ||
-        !usuario
-      ) {
+      if (!token || !usuario) {
         return;
       }
 
-      const usuarioId =
-        Number(
-          usuario.usuario_id ||
-          usuario.id
-        );
+      const usuarioId = Number(usuario.usuario_id || usuario.id);
 
       if (!usuarioId) {
         return;
       }
 
-      const resposta =
-        await fetch(
-          `${API_URL}/agendamentos`,
-          {
-            method: 'GET',
-            headers:
-              criarHeaders(),
-          }
-        );
+      const resposta = await fetch(`${API_URL}/agendamentos`, {
+        method: "GET",
+        headers: criarHeaders(),
+      });
 
-      if (
-        !verificarAutenticacao(
-          resposta
-        )
-      ) {
+      if (!verificarAutenticacao(resposta)) {
         return;
       }
 
-      const dados =
-        await resposta.json();
+      const dados = await resposta.json();
 
       if (!resposta.ok) {
-        throw new Error(
-          dados.message ||
-          'Erro ao carregar agendamentos.'
-        );
+        throw new Error(dados.message || "Erro ao carregar agendamentos.");
       }
 
-      const lista =
-        Array.isArray(
-          dados.dados
-        )
-          ? dados.dados
-          : [];
+      const lista = Array.isArray(dados.dados) ? dados.dados : [];
 
-      const meusAgendamentos =
-        lista
-          .filter(
-            (item) =>
-              Number(
-                item.usuario_id
-              ) ===
-              usuarioId
-          )
-          .filter(
-            (item) =>
-              !['cancelado','aguardando_pagamento'].includes(item.agendamento_status)
-          )
-          .sort(
-            (a, b) =>
-              new Date(
-                a.agendamento_dt_hr_inicio
-              ) -
-              new Date(
-                b.agendamento_dt_hr_inicio
-              )
-          );
-
-      const agora =
-        new Date();
-
-      const proximo =
-        meusAgendamentos.find(
+      const meusAgendamentos = lista
+        .filter((item) => Number(item.usuario_id) === usuarioId)
+        .filter(
           (item) =>
-            new Date(
-              item.agendamento_dt_hr_inicio
-            ) >= agora
+            !["cancelado", "aguardando_pagamento"].includes(
+              item.agendamento_status,
+            ),
+        )
+        .sort(
+          (a, b) =>
+            new Date(a.agendamento_dt_hr_inicio) -
+            new Date(b.agendamento_dt_hr_inicio),
         );
+
+      const agora = new Date();
+
+      const proximo = meusAgendamentos.find(
+        (item) => new Date(item.agendamento_dt_hr_inicio) >= agora,
+      );
 
       if (!proximo) {
         setAgendamento(null);
         return;
       }
 
-      const barbeiro =
-        barbeiros.find(
-          (item) =>
-            Number(item.id) ===
-            Number(
-              proximo.barbeiro_id
-            )
-        );
+      const barbeiro = barbeiros.find(
+        (item) => Number(item.id) === Number(proximo.barbeiro_id),
+      );
 
       setAgendamento({
-        id:
-          proximo.agendamento_id,
+        id: proximo.agendamento_id,
 
-        data:
-          extrairDataBanco(
-            proximo.agendamento_dt_hr_inicio
-          ),
+        data: extrairDataBanco(proximo.agendamento_dt_hr_inicio),
 
-        horario:
-          extrairHoraBanco(
-            proximo.agendamento_dt_hr_inicio
-          ),
+        horario: extrairHoraBanco(proximo.agendamento_dt_hr_inicio),
 
-        barbeiroId:
-          Number(
-            proximo.barbeiro_id
-          ),
+        barbeiroId: Number(proximo.barbeiro_id),
 
-        barbeiroNome:
-          barbeiro?.nome ||
-          proximo.barbeiro_nome ||
-          'Barbeiro',
+        barbeiroNome: barbeiro?.nome || proximo.barbeiro_nome || "Barbeiro",
 
-        servicoId:
-          Number(
-            proximo.servico_id
-          ),
+        servicoId: Number(proximo.servico_id),
 
-        servicoNome:
-          proximo.servico_nome,
+        servicoNome: proximo.servico_nome,
 
-        preco:
-          Number(
-            proximo.servico_preco
-          ) || 0,
+        preco: Number(proximo.servico_preco) || 0,
 
-        duracao:
-          converterDuracaoParaMinutos(
-            proximo.servico_duracao
-          ),
+        duracao: converterDuracaoParaMinutos(proximo.servico_duracao),
       });
     } catch (error) {
-      console.error(
-        'Erro ao carregar agendamento:',
-        error
-      );
+      console.error("Erro ao carregar agendamento:", error);
     }
   }
 
@@ -891,9 +605,7 @@ function AppAgendamento() {
   }, []);
 
   useEffect(() => {
-    if (
-      barbeiros.length > 0
-    ) {
+    if (barbeiros.length > 0) {
       carregarAgendamentoCliente();
     }
   }, [barbeiros]);
@@ -903,7 +615,7 @@ function AppAgendamento() {
   ======================================================= */
 
   const consultaHorarios = useRef(0);
-  const [erroHorarios, setErroHorarios] = useState('');
+  const [erroHorarios, setErroHorarios] = useState("");
 
   async function carregarHorariosDisponiveis(silencioso = false) {
     const consulta = ++consultaHorarios.current;
@@ -921,44 +633,53 @@ function AppAgendamento() {
       });
       const resposta = await fetch(
         `${API_URL}/agendamentos/disponibilidade?${parametros}`,
-        { headers: criarHeaders(), cache: 'no-store' }
+        { headers: criarHeaders(), cache: "no-store" },
       );
       if (consulta !== consultaHorarios.current) return;
       if (!verificarAutenticacao(resposta)) return;
       const dados = await resposta.json();
       if (consulta !== consultaHorarios.current) return;
       if (!resposta.ok || !Array.isArray(dados.dados)) {
-        throw new Error('Não foi possível consultar os horários.');
+        throw new Error("Não foi possível consultar os horários.");
       }
-      const lista = [...new Map(dados.dados
-        .filter(h => Number(h.barbeiro_id) === Number(barbeiroSelecionado)
-          && h.data === dataSelecionada)
-        .map(h => [h.inicio, h])).values()]
-        .sort((a, b) => a.inicio.localeCompare(b.inicio));
+      const lista = [
+        ...new Map(
+          dados.dados
+            .filter(
+              (h) =>
+                Number(h.barbeiro_id) === Number(barbeiroSelecionado) &&
+                h.data === dataSelecionada,
+            )
+            .map((h) => [h.inicio, h]),
+        ).values(),
+      ].sort((a, b) => a.inicio.localeCompare(b.inicio));
       setHorariosDisponiveis(lista);
-      setErroHorarios('');
-      setHorarioSelecionado(atual =>
-        lista.some(h => h.inicio === atual) ? atual : null);
+      setErroHorarios("");
+      setHorarioSelecionado((atual) =>
+        lista.some((h) => h.inicio === atual) ? atual : null,
+      );
     } catch (error) {
       if (consulta !== consultaHorarios.current) return;
       setHorariosDisponiveis([]);
       setHorarioSelecionado(null);
-      setErroHorarios('Não foi possível atualizar os horários. Tente novamente.');
+      setErroHorarios(
+        "Não foi possível atualizar os horários. Tente novamente.",
+      );
     } finally {
       if (consulta === consultaHorarios.current) setCarregandoHorarios(false);
     }
   }
 
   useEffect(() => {
-    setErroHorarios('');
+    setErroHorarios("");
     carregarHorariosDisponiveis();
     const timer = setInterval(() => carregarHorariosDisponiveis(true), 15000);
     const atualizar = () => carregarHorariosDisponiveis(true);
-    window.addEventListener('focus', atualizar);
+    window.addEventListener("focus", atualizar);
     return () => {
       ++consultaHorarios.current;
       clearInterval(timer);
-      window.removeEventListener('focus', atualizar);
+      window.removeEventListener("focus", atualizar);
     };
   }, [dataSelecionada, barbeiroSelecionado, servicoSelecionado]);
 
@@ -966,24 +687,15 @@ function AppAgendamento() {
      FOTO DO USUÁRIO
   ======================================================= */
 
-  function selecionarFotoUsuario(
-    event
-  ) {
-    const arquivo =
-      event.target.files[0];
+  function selecionarFotoUsuario(event) {
+    const arquivo = event.target.files[0];
 
     if (!arquivo) {
       return;
     }
 
-    if (
-      !arquivo.type.startsWith(
-        'image/'
-      )
-    ) {
-      alert(
-        'Escolha uma imagem válida.'
-      );
+    if (!arquivo.type.startsWith("image/")) {
+      alert("Escolha uma imagem válida.");
 
       return;
     }
@@ -991,16 +703,14 @@ function AppAgendamento() {
     const chave = chaveFotoUsuario();
 
     if (!chave) {
-      alert('Faça login novamente para alterar sua foto.');
+      alert("Faça login novamente para alterar sua foto.");
       return;
     }
 
-    const leitor =
-      new FileReader();
+    const leitor = new FileReader();
 
     leitor.onload = () => {
-      const imagem =
-        leitor.result;
+      const imagem = leitor.result;
 
       if (chaveFotoUsuario() !== chave) return;
 
@@ -1008,106 +718,65 @@ function AppAgendamento() {
         localStorage.setItem(chave, imagem);
         setFotoUsuario(imagem);
       } catch {
-        alert('Não foi possível salvar a foto. Escolha uma imagem menor.');
+        alert("Não foi possível salvar a foto. Escolha uma imagem menor.");
       }
     };
 
-    leitor.readAsDataURL(
-      arquivo
-    );
+    leitor.readAsDataURL(arquivo);
   }
 
   /* =======================================================
      CALENDÁRIO
   ======================================================= */
 
-  function selecionarData(
-    data
-  ) {
+  function selecionarData(data) {
     if (dataParaString(data) === dataSelecionada) return;
     ++consultaHorarios.current;
-    const dataString =
-      dataParaString(data);
+    const dataString = dataParaString(data);
 
-    setDataSelecionada(
-      dataString
-    );
+    setDataSelecionada(dataString);
 
-    setHorarioSelecionado(
-      null
-    );
+    setHorarioSelecionado(null);
 
-    setHorariosDisponiveis(
-      []
-    );
+    setHorariosDisponiveis([]);
   }
 
   function mesAnterior() {
-    setMesAtual(
-      new Date(
-        mesAtual.getFullYear(),
-        mesAtual.getMonth() - 1,
-        1
-      )
-    );
+    setMesAtual(new Date(mesAtual.getFullYear(), mesAtual.getMonth() - 1, 1));
   }
 
   function proximoMes() {
-    setMesAtual(
-      new Date(
-        mesAtual.getFullYear(),
-        mesAtual.getMonth() + 1,
-        1
-      )
-    );
+    setMesAtual(new Date(mesAtual.getFullYear(), mesAtual.getMonth() + 1, 1));
   }
 
   /* =======================================================
      BARBEIRO
   ======================================================= */
 
-  function selecionarBarbeiro(
-    id
-  ) {
+  function selecionarBarbeiro(id) {
     if (Number(id) === Number(barbeiroSelecionado)) return;
     ++consultaHorarios.current;
-    setBarbeiroSelecionado(
-      Number(id)
-    );
+    setBarbeiroSelecionado(Number(id));
 
-    setServicoSelecionado(
-      null
-    );
+    setServicoSelecionado(null);
 
-    setHorarioSelecionado(
-      null
-    );
+    setHorarioSelecionado(null);
 
-    setHorariosDisponiveis(
-      []
-    );
+    setHorariosDisponiveis([]);
   }
 
   /* =======================================================
      SERVIÇO
   ======================================================= */
 
-  function selecionarServico(
-    id
-  ) {
+  function selecionarServico(id) {
     if (Number(id) === Number(servicoSelecionado)) return;
     ++consultaHorarios.current;
-    setServicoSelecionado(
-      Number(id)
-    );
+    setServicoSelecionado(Number(id));
 
-    setHorarioSelecionado(
-      null
-    );
+    setHorarioSelecionado(null);
 
-    setHorariosDisponiveis(
-      []
-    );
+    setHorariosDisponiveis([]);
   }
 
   /* =======================================================
@@ -1127,30 +796,17 @@ function AppAgendamento() {
   ======================================================= */
 
   function encontrarBarbeiroServicoId() {
-    const vinculo =
-      barbeirosServicos.find(
-        (item) =>
-          Number(
-            item.usuario_id
-          ) ===
-          Number(
-            barbeiroSelecionado
-          ) &&
-          Number(
-            item.servico_id
-          ) ===
-          Number(
-            servicoSelecionado
-          )
-      );
+    const vinculo = barbeirosServicos.find(
+      (item) =>
+        Number(item.usuario_id) === Number(barbeiroSelecionado) &&
+        Number(item.servico_id) === Number(servicoSelecionado),
+    );
 
     if (!vinculo) {
       return null;
     }
 
-    return Number(
-      vinculo.barbeiro_servico_id
-    );
+    return Number(vinculo.barbeiro_servico_id);
   }
 
   /* =======================================================
@@ -1164,16 +820,12 @@ function AppAgendamento() {
       !servicoSelecionado ||
       !horarioSelecionado
     ) {
-      alert(
-        'Complete todas as etapas antes de confirmar.'
-      );
+      alert("Complete todas as etapas antes de confirmar.");
 
       return;
     }
 
-    setModalConfirmacao(
-      true
-    );
+    setModalConfirmacao(true);
   }
 
   /* =======================================================
@@ -1182,149 +834,93 @@ function AppAgendamento() {
 
   async function confirmarAgendamento() {
     try {
-      setSalvandoAgendamento(
-        true
-      );
+      setSalvandoAgendamento(true);
 
-      const token =
-        pegarToken();
+      const token = pegarToken();
 
-      const usuario =
-        obterUsuarioLogado();
+      const usuario = obterUsuarioLogado();
 
-      if (
-        !token ||
-        !usuario
-      ) {
-        alert(
-          'Você precisa estar logado para agendar.'
-        );
+      if (!token || !usuario) {
+        alert("Você precisa estar logado para agendar.");
 
-        navigate('/login');
+        navigate("/login");
 
         return;
       }
 
-      const usuarioId =
-        Number(
-          usuario.usuario_id ||
-          usuario.id
-        );
+      const usuarioId = Number(usuario.usuario_id || usuario.id);
 
       if (!usuarioId) {
+        throw new Error("Não foi possível identificar o cliente logado.");
+      }
+
+      const barbeiroServicoId = encontrarBarbeiroServicoId();
+
+      if (!barbeiroServicoId) {
         throw new Error(
-          'Não foi possível identificar o cliente logado.'
+          "O serviço selecionado não está vinculado a este barbeiro.",
         );
       }
 
-      const barbeiroServicoId =
-        encontrarBarbeiroServicoId();
-
-      if (
-        !barbeiroServicoId
-      ) {
-        throw new Error(
-          'O serviço selecionado não está vinculado a este barbeiro.'
-        );
-      }
-
-      const horario =
-        horariosDisponiveis.find(
-          (item) =>
-            item.inicio ===
-            horarioSelecionado
-        );
+      const horario = horariosDisponiveis.find(
+        (item) => item.inicio === horarioSelecionado,
+      );
 
       if (!horario) {
         setModalConfirmacao(false);
         setHorarioSelecionado(null);
         await carregarHorariosDisponiveis();
-        throw new Error('Escolha um horário disponível.');
+        throw new Error("Escolha um horário disponível.");
       }
       const horarioInicio = horario.inicio;
       const horarioFim = horario.fim;
 
       const corpo = {
-        agendamento_dt_hr_inicio:
-          montarDataHora(
-            dataSelecionada,
-            horarioInicio
-          ),
+        agendamento_dt_hr_inicio: montarDataHora(
+          dataSelecionada,
+          horarioInicio,
+        ),
 
-        agendamento_dt_hr_fim:
-          montarDataHora(
-            dataSelecionada,
-            horarioFim
-          ),
+        agendamento_dt_hr_fim: montarDataHora(dataSelecionada, horarioFim),
 
-        agendamento_status:
-          'agendado',
+        agendamento_status: "agendado",
 
-        agendamento_observacoes:
-          null,
+        agendamento_observacoes: null,
 
-        agendamento_forma_pagamento:
-          null,
+        agendamento_forma_pagamento: null,
 
-        barbeiro_servico_id:
-          barbeiroServicoId,
+        barbeiro_servico_id: barbeiroServicoId,
 
-        usuario_id:
-          usuarioId,
+        usuario_id: usuarioId,
       };
 
-      const eraReagendamento =
-        modoReagendamento &&
-        agendamento?.id;
+      const eraReagendamento = modoReagendamento && agendamento?.id;
 
       let resposta;
 
-      if (
-        eraReagendamento
-      ) {
-        resposta =
-          await fetch(
-            `${API_URL}/agendamentos/${agendamento.id}`,
-            {
-              method: 'PUT',
+      if (eraReagendamento) {
+        resposta = await fetch(`${API_URL}/agendamentos/${agendamento.id}`, {
+          method: "PUT",
 
-              headers:
-                criarHeaders(),
+          headers: criarHeaders(),
 
-              body:
-                JSON.stringify(
-                  corpo
-                ),
-            }
-          );
+          body: JSON.stringify(corpo),
+        });
       } else {
-        resposta =
-          await fetch(
-            `${API_URL}/checkout`,
-            {
-              method: 'POST',
+        resposta = await fetch(`${API_URL}/checkout`, {
+          method: "POST",
 
-              headers:
-                criarHeaders(),
+          headers: criarHeaders(),
 
-              body:
-                JSON.stringify(
-                  corpo
-                ),
-            }
-          );
+          body: JSON.stringify(corpo),
+        });
       }
 
-      if (
-        !verificarAutenticacao(
-          resposta
-        )
-      ) {
+      if (!verificarAutenticacao(resposta)) {
         return;
       }
 
-      const dados =
-        await resposta.json();
+      const dados = await resposta.json();
 
       if (!resposta.ok) {
         if (resposta.status === 409) {
@@ -1334,9 +930,9 @@ function AppAgendamento() {
         }
         throw new Error(
           dados.dados ||
-          dados.message ||
-          dados.mensagem ||
-          'Erro ao salvar agendamento.'
+            dados.message ||
+            dados.mensagem ||
+            "Erro ao salvar agendamento.",
         );
       }
 
@@ -1348,72 +944,46 @@ function AppAgendamento() {
       const salvo = dados.dados;
 
       const novoAgendamento = {
-        id:
-          salvo.agendamento_id,
+        id: salvo.agendamento_id,
 
-        data:
-          dataSelecionada,
+        data: dataSelecionada,
 
-        horario:
-          horarioInicio,
+        horario: horarioInicio,
 
-        barbeiroId:
-          barbeiroAtual.id,
+        barbeiroId: barbeiroAtual.id,
 
-        barbeiroNome:
-          barbeiroAtual.nome,
+        barbeiroNome: barbeiroAtual.nome,
 
-        servicoId:
-          servicoAtual.id,
+        servicoId: servicoAtual.id,
 
-        servicoNome:
-          servicoAtual.nome,
+        servicoNome: servicoAtual.nome,
 
-        preco:
-          Number(
-            servicoAtual.preco
-          ),
+        preco: Number(servicoAtual.preco),
 
-        duracao:
-          servicoAtual.duracao,
+        duracao: servicoAtual.duracao,
       };
 
-      setAgendamento(
-        novoAgendamento
-      );
+      setAgendamento(novoAgendamento);
 
-      setModalConfirmacao(
-        false
-      );
+      setModalConfirmacao(false);
 
-      setModoReagendamento(
-        false
-      );
+      setModoReagendamento(false);
 
-      setHorarioSelecionado(
-        null
-      );
+      setHorarioSelecionado(null);
 
       await carregarHorariosDisponiveis();
 
       alert(
         eraReagendamento
-          ? 'Agendamento reagendado com sucesso!'
-          : 'Agendamento confirmado com sucesso!'
+          ? "Agendamento reagendado com sucesso!"
+          : "Agendamento confirmado com sucesso!",
       );
     } catch (error) {
-      console.error(
-        'Erro ao confirmar agendamento:',
-        error
-      );
+      console.error("Erro ao confirmar agendamento:", error);
 
-      alert(
-        error.message
-      );
+      alert(error.message);
     } finally {
-      setSalvandoAgendamento(
-        false
-      );
+      setSalvandoAgendamento(false);
     }
   }
 
@@ -1426,46 +996,23 @@ function AppAgendamento() {
       return;
     }
 
-    setModoReagendamento(
-      true
-    );
+    setModoReagendamento(true);
 
-    setDataSelecionada(
-      agendamento.data
-    );
+    setDataSelecionada(agendamento.data);
 
-    setBarbeiroSelecionado(
-      Number(
-        agendamento.barbeiroId
-      )
-    );
+    setBarbeiroSelecionado(Number(agendamento.barbeiroId));
 
-    setServicoSelecionado(
-      Number(
-        agendamento.servicoId
-      )
-    );
+    setServicoSelecionado(Number(agendamento.servicoId));
 
-    setHorarioSelecionado(
-      null
-    );
+    setHorarioSelecionado(null);
 
-    const data =
-      criarDataLocal(
-        agendamento.data
-      );
+    const data = criarDataLocal(agendamento.data);
 
-    setMesAtual(
-      new Date(
-        data.getFullYear(),
-        data.getMonth(),
-        1
-      )
-    );
+    setMesAtual(new Date(data.getFullYear(), data.getMonth(), 1));
 
     window.scrollTo({
       top: 0,
-      behavior: 'smooth',
+      behavior: "smooth",
     });
   }
 
@@ -1478,9 +1025,7 @@ function AppAgendamento() {
       return;
     }
 
-    setModalCancelamento(
-      true
-    );
+    setModalCancelamento(true);
   }
 
   async function confirmarCancelamento() {
@@ -1489,69 +1034,47 @@ function AppAgendamento() {
     }
 
     try {
-      setCancelandoAgendamento(
-        true
+      setCancelandoAgendamento(true);
+
+      const resposta = await fetch(
+        `${API_URL}/agendamentos/${agendamento.id}`,
+        {
+          method: "DELETE",
+
+          headers: criarHeaders(),
+        },
       );
 
-      const resposta =
-        await fetch(
-          `${API_URL}/agendamentos/${agendamento.id}`,
-          {
-            method: 'DELETE',
-
-            headers:
-              criarHeaders(),
-          }
-        );
-
-      if (
-        !verificarAutenticacao(
-          resposta
-        )
-      ) {
+      if (!verificarAutenticacao(resposta)) {
         return;
       }
 
-      const dados =
-        await resposta.json();
+      const dados = await resposta.json();
 
       if (!resposta.ok) {
         throw new Error(
           dados.message ||
-          dados.mensagem ||
-          dados.dados ||
-          'Erro ao cancelar agendamento.'
+            dados.mensagem ||
+            dados.dados ||
+            "Erro ao cancelar agendamento.",
         );
       }
 
-      setAgendamento(
-        null
-      );
+      setAgendamento(null);
 
-      setModalCancelamento(
-        false
-      );
+      setModalCancelamento(false);
 
       limparFormulario();
 
       await carregarHorariosDisponiveis();
 
-      alert(
-        'Agendamento cancelado com sucesso!'
-      );
+      alert("Agendamento cancelado com sucesso!");
     } catch (error) {
-      console.error(
-        'Erro ao cancelar agendamento:',
-        error
-      );
+      console.error("Erro ao cancelar agendamento:", error);
 
-      alert(
-        error.message
-      );
+      alert(error.message);
     } finally {
-      setCancelandoAgendamento(
-        false
-      );
+      setCancelandoAgendamento(false);
     }
   }
 
@@ -1560,37 +1083,19 @@ function AppAgendamento() {
   ======================================================= */
 
   function limparFormulario() {
-    setDataSelecionada(
-      dataParaString(hoje)
-    );
+    setDataSelecionada(dataParaString(hoje));
 
-    setBarbeiroSelecionado(
-      null
-    );
+    setBarbeiroSelecionado(null);
 
-    setServicoSelecionado(
-      null
-    );
+    setServicoSelecionado(null);
 
-    setHorarioSelecionado(
-      null
-    );
+    setHorarioSelecionado(null);
 
-    setHorariosDisponiveis(
-      []
-    );
+    setHorariosDisponiveis([]);
 
-    setModoReagendamento(
-      false
-    );
+    setModoReagendamento(false);
 
-    setMesAtual(
-      new Date(
-        hoje.getFullYear(),
-        hoje.getMonth(),
-        1
-      )
-    );
+    setMesAtual(new Date(hoje.getFullYear(), hoje.getMonth(), 1));
   }
 
   /* =======================================================
@@ -1598,33 +1103,27 @@ function AppAgendamento() {
   ======================================================= */
 
   function sair() {
-    localStorage.removeItem(
-      'token'
-    );
+    localStorage.removeItem("token");
 
-    localStorage.removeItem(
-      'usuario'
-    );
+    localStorage.removeItem("usuario");
 
-    setMenuUsuario(
-      false
-    );
+    setMenuUsuario(false);
 
-    navigate('/');
+    navigate("/");
   }
 
   /* =======================================================
      FORMULÁRIO COMPLETO
   ======================================================= */
 
-  const formularioCompleto =
-    Boolean(
-      dataSelecionada &&
-      barbeiroSelecionado &&
-      servicoSelecionado &&
-      horarioSelecionado && !carregandoHorarios &&
-      horariosDisponiveis.some(h => h.inicio === horarioSelecionado)
-    );
+  const formularioCompleto = Boolean(
+    dataSelecionada &&
+    barbeiroSelecionado &&
+    servicoSelecionado &&
+    horarioSelecionado &&
+    !carregandoHorarios &&
+    horariosDisponiveis.some((h) => h.inicio === horarioSelecionado),
+  );
 
   /* =======================================================
      TELA
@@ -1632,153 +1131,90 @@ function AppAgendamento() {
 
   return (
     <main className="agendamento-page">
-
       {/* ===================================================
           HEADER
       =================================================== */}
 
       <header className="agendamento-header">
-
         <div
           className="header-logo"
-          onClick={() =>
-            navigate(
-              '/dashboardCliente'
-            )
-          }
+          onClick={() => navigate("/dashboardCliente")}
           style={{
-            cursor: 'pointer',
+            cursor: "pointer",
           }}
           title="Voltar para o painel"
         >
-          <img
-            src={logoHope}
-            alt="Hope Barbearia"
-          />
+          <img src={logoHope} alt="Hope Barbearia" />
         </div>
 
         <div className="header-title">
-
-          <h1>
-            Agendamento
-          </h1>
+          <h1>Agendamento</h1>
 
           <p>
             {modoReagendamento
-              ? 'Reagende seu atendimento'
-              : 'Gerencie seus agendamentos e marque novos atendimentos'}
+              ? "Reagende seu atendimento"
+              : "Gerencie seus agendamentos e marque novos atendimentos"}
           </p>
-
         </div>
 
         <div className="header-user">
-
           <input
             type="file"
             id="fotoUsuario"
             accept="image/*"
-            onChange={
-              selecionarFotoUsuario
-            }
+            onChange={selecionarFotoUsuario}
             className="input-foto"
           />
 
           <button
             type="button"
             className="user-button"
-            onClick={() =>
-              setMenuUsuario(
-                !menuUsuario
-              )
-            }
+            onClick={() => setMenuUsuario(!menuUsuario)}
           >
-
             <label
               htmlFor="fotoUsuario"
               className="user-avatar"
-              onClick={(event) =>
-                event.stopPropagation()
-              }
+              onClick={(event) => event.stopPropagation()}
               title="Alterar foto"
             >
-
               {fotoUsuario ? (
-
-                <img
-                  src={fotoUsuario}
-                  alt="Foto do usuário"
-                />
-
+                <img src={fotoUsuario} alt="Foto do usuário" />
               ) : (
-
-                <span>
-                  {nomeUsuario
-                    .charAt(0)
-                    .toUpperCase()}
-                </span>
-
+                <span>{nomeUsuario.charAt(0).toUpperCase()}</span>
               )}
-
             </label>
 
             <div className="user-info">
+              <strong>{nomeUsuario}</strong>
 
-              <strong>
-                {nomeUsuario}
-              </strong>
-
-              <span>
-                Minha conta
-              </span>
-
+              <span>Minha conta</span>
             </div>
 
-            <span className="user-arrow">
-              {menuUsuario
-                ? '⌃'
-                : '⌄'}
-            </span>
-
+            <span className="user-arrow">{menuUsuario ? "⌃" : "⌄"}</span>
           </button>
 
           {menuUsuario && (
-
             <div className="user-menu">
-
               <label
                 htmlFor="fotoUsuario"
                 className="menu-item"
-                onClick={() =>
-                  setMenuUsuario(
-                    false
-                  )
-                }
+                onClick={() => setMenuUsuario(false)}
               >
                 📷
-                <span>
-                  Alterar foto
-                </span>
+                <span>Alterar foto</span>
               </label>
 
               <button
                 type="button"
                 className="menu-item"
                 onClick={() => {
-                  setMenuUsuario(
-                    false
-                  );
+                  setMenuUsuario(false);
 
-                  navigate(
-                    '/perfil'
-                  );
+                  navigate("/perfil");
                 }}
               >
                 👤
-
-                <span>
-                  Meu perfil
-                </span>
-
+                <span>Meu perfil</span>
               </button>
 
               <div className="menu-divider" />
@@ -1789,19 +1225,11 @@ function AppAgendamento() {
                 onClick={sair}
               >
                 🚪
-
-                <span>
-                  Sair
-                </span>
-
+                <span>Sair</span>
               </button>
-
             </div>
-
           )}
-
         </div>
-
       </header>
 
       {/* ===================================================
@@ -1809,145 +1237,88 @@ function AppAgendamento() {
       =================================================== */}
 
       <section className="agendamento-content">
-
         <div className="page-heading">
-
           <div>
-
             <span className="heading-label">
-
-              {modoReagendamento
-                ? 'REAGENDAMENTO'
-                : 'NOVO AGENDAMENTO'}
-
+              {modoReagendamento ? "REAGENDAMENTO" : "NOVO AGENDAMENTO"}
             </span>
 
             <h2>
-
               {modoReagendamento
-                ? 'Escolha uma nova data e horário'
-                : 'Agende seu atendimento'}
-
+                ? "Escolha uma nova data e horário"
+                : "Agende seu atendimento"}
             </h2>
 
-            <p>
-              Escolha o dia, barbeiro,
-              serviço e horário que deseja.
-            </p>
-
+            <p>Escolha o dia, barbeiro, serviço e horário que deseja.</p>
           </div>
 
           {modoReagendamento && (
-
             <button
               type="button"
               className="btn-cancelar-modo"
-              onClick={
-                limparFormulario
-              }
+              onClick={limparFormulario}
             >
               Cancelar reagendamento
             </button>
-
           )}
-
         </div>
 
         {carregandoDados ? (
-
           <section className="card">
-
             <div className="empty-state">
+              <strong>Carregando...</strong>
 
-              <strong>
-                Carregando...
-              </strong>
-
-              <p>
-                Buscando barbeiros e
-                serviços disponíveis.
-              </p>
-
+              <p>Buscando barbeiros e serviços disponíveis.</p>
             </div>
-
           </section>
-
         ) : (
-
           <div className="agendamento-grid">
-
             {/* =============================================
                 COLUNA PRINCIPAL
             ============================================= */}
 
             <div className="agendamento-main">
-
               {/* ===========================================
                   ETAPA 1 - DATA
               =========================================== */}
 
               <section className="card">
-
                 <div className="card-title">
-
-                  <div className="step-number">
-                    1
-                  </div>
+                  <div className="step-number">1</div>
 
                   <div>
+                    <h3>Escolha a data</h3>
 
-                    <h3>
-                      Escolha a data
-                    </h3>
-
-                    <p>
-                      Selecione o melhor
-                      dia para você.
-                    </p>
-
+                    <p>Selecione o melhor dia para você.</p>
                   </div>
-
                 </div>
 
                 <div className="calendar">
-
                   <div className="calendar-header">
-
                     <button
                       type="button"
                       className="month-button"
-                      onClick={
-                        mesAnterior
-                      }
+                      onClick={mesAnterior}
                       aria-label="Mês anterior"
                     >
                       ‹
                     </button>
 
                     <h4>
-
-                      {nomeMes
-                        .charAt(0)
-                        .toUpperCase() +
-                        nomeMes.slice(1)}
-
+                      {nomeMes.charAt(0).toUpperCase() + nomeMes.slice(1)}
                     </h4>
 
                     <button
                       type="button"
                       className="month-button"
-                      onClick={
-                        proximoMes
-                      }
+                      onClick={proximoMes}
                       aria-label="Próximo mês"
                     >
                       ›
                     </button>
-
                   </div>
 
                   <div className="week-days">
-
                     <span>SEG</span>
                     <span>TER</span>
                     <span>QUA</span>
@@ -1955,102 +1326,63 @@ function AppAgendamento() {
                     <span>SEX</span>
                     <span>SÁB</span>
                     <span>DOM</span>
-
                   </div>
 
                   <div className="calendar-days">
-
-                    {diasCalendario.map(
-                      (
-                        dia,
-                        index
-                      ) => {
-
-                        if (!dia) {
-                          return (
-                            <div
-                              key={`vazio-${index}`}
-                              className="calendar-empty"
-                            />
-                          );
-                        }
-
-                        const dataString =
-                          dataParaString(
-                            dia
-                          );
-
-                        const selecionado =
-                          dataSelecionada ===
-                          dataString;
-
-                        const hojeString =
-                          dataParaString(
-                            hoje
-                          );
-
-                        const passado =
-                          dataString <
-                          hojeString;
-
-                        const domingo =
-                          dia.getDay() ===
-                          0;
-
-                        const desabilitado =
-                          passado ||
-                          domingo;
-
+                    {diasCalendario.map((dia, index) => {
+                      if (!dia) {
                         return (
-
-                          <button
-                            type="button"
-                            key={
-                              dataString
-                            }
-                            className={`calendar-day ${selecionado
-                              ? 'selected'
-                              : ''
-                              } ${desabilitado
-                                ? 'disabled'
-                                : ''
-                              }`}
-                            disabled={
-                              desabilitado
-                            }
-                            onClick={() =>
-                              selecionarData(
-                                dia
-                              )
-                            }
-                          >
-                            {dia.getDate()}
-                          </button>
-
+                          <div
+                            key={`vazio-${index}`}
+                            className="calendar-empty"
+                          />
                         );
                       }
-                    )}
 
+                      const dataString = dataParaString(dia);
+
+                      const selecionado = dataSelecionada === dataString;
+
+                      const hojeString = dataParaString(hoje);
+
+                      const passado = dataString < hojeString;
+
+                      const domingo = dia.getDay() === 0;
+
+                      const desabilitado = passado || domingo;
+
+                      return (
+                        <button
+                          type="button"
+                          key={dataString}
+                          className={`calendar-day ${
+                            selecionado ? "selected" : ""
+                          } ${desabilitado ? "disabled" : ""}`}
+                          disabled={desabilitado}
+                          onClick={() => selecionarData(dia)}
+                        >
+                          {dia.getDate()}
+                        </button>
+                      );
+                    })}
                   </div>
-
                 </div>
-
               </section>
 
               {/* ===========================================
                   ETAPA 2 - BARBEIRO
               =========================================== */}
 
-
               <div className="barbeiros-grid">
                 {barbeiros.map((barbeiro) => (
                   <button
                     type="button"
                     key={barbeiro.id}
-                    className={`barbeiro-card ${Number(barbeiroSelecionado) === Number(barbeiro.id)
-                      ? "selected"
-                      : ""
-                      }`}
+                    className={`barbeiro-card ${
+                      Number(barbeiroSelecionado) === Number(barbeiro.id)
+                        ? "selected"
+                        : ""
+                    }`}
                     onClick={() => selecionarBarbeiro(barbeiro.id)}
                   >
                     <div className="barbeiro-avatar">
@@ -2089,29 +1421,23 @@ function AppAgendamento() {
                       )}
                     </div>
 
-
                     <div className="barbeiro-info">
-                      <strong
-                      >
-                        {barbeiro.nome}
-                      </strong>
+                      <strong>{barbeiro.nome}</strong>
 
-                      <span>{barbeiro.especialidade || 'Barbeiro'}</span>
+                      <span>{barbeiro.especialidade || "Barbeiro"}</span>
                     </div>
 
-
                     <div className="check">
-                      {Number(barbeiroSelecionado) === Number(barbeiro.id) && "✓"}
+                      {Number(barbeiroSelecionado) === Number(barbeiro.id) &&
+                        "✓"}
                     </div>
                   </button>
                 ))}
               </div>
 
-
-
               {/* ===========================================
-    ETAPA 3 - SERVIÇO
-=========================================== */}
+                  ETAPA 3 - SERVIÇO (ESTILIZADO IGUAL A LANDING PAGE)
+              =========================================== */}
 
               <section className="card">
                 <div className="card-title">
@@ -2131,39 +1457,53 @@ function AppAgendamento() {
                 ) : servicosDoBarbeiro.length === 0 ? (
                   <div className="empty-state">
                     <strong>Nenhum serviço disponível</strong>
-                    <p>
-                      Este barbeiro ainda não possui serviços
-                      vinculados.
-                    </p>
+                    <p>Este barbeiro ainda não possui serviços vinculados.</p>
                   </div>
                 ) : (
                   <div className="services-grid">
-                    {servicosDoBarbeiro.map((servico) => (
-                      <button
-                        type="button"
-                        key={servico.id}
-                        className={`service-option ${Number(servicoSelecionado) ===
-                          Number(servico.id)
-                          ? 'selected'
-                          : ''
-                          }`}
-                        onClick={() => selecionarServico(servico.id)}
-                      >
-                        <div className="service-icon">✂</div>
+                    {servicosDoBarbeiro.map((servico) => {
+                      const estiloFundo = identificarEstiloServico(
+                        servico.nome,
+                      );
+                      const iconeServico = identificarIconeServico(
+                        servico.nome,
+                      );
+                      const isSelected =
+                        Number(servicoSelecionado) === Number(servico.id);
 
-                        <div className="service-info">
+                      return (
+                        <div
+                          key={servico.id}
+                          className={`service-card ${estiloFundo} ${isSelected ? "selected" : ""}`}
+                          onClick={() => selecionarServico(servico.id)}
+                          style={{ cursor: "pointer" }}
+                        >
+                          <div className="service-overlay"></div>
 
-                          <div className="service-name">
-                            {servico.nome} - {servico.duracao} min
+                          <div className="service-content">
+                            <div className="service-icon">{iconeServico}</div>
+
+                            <h3>{servico.nome}</h3>
+
+                            <div className="service-details">
+                              {servico.descricao && <p>{servico.descricao}</p>}
+                              <span className="service-more-text">
+                                {servico.duracao} min
+                              </span>
+                            </div>
+
+                            <div className="service-more">
+                              <span
+                                className="service-more-text"
+                                style={{ fontSize: "13px", fontWeight: "bold" }}
+                              >
+                                {formatarPreco(servico.preco)}
+                              </span>
+                            </div>
                           </div>
-
-                          <div className="service-price">
-                            {formatarPreco(servico.preco)}
-                          </div>
-
                         </div>
-                      </button>
-                    ))}
+                      );
+                    })}
                   </div>
                 )}
               </section>
@@ -2173,117 +1513,102 @@ function AppAgendamento() {
               =========================================== */}
 
               <section className="card">
-
                 <div className="card-title">
-
-                  <div className="step-number">
-                    4
-                  </div>
+                  <div className="step-number">4</div>
 
                   <div>
+                    <h3>Escolha o horário</h3>
 
-                    <h3>
-                      Escolha o horário
-                    </h3>
-
-                    <p>
-                      Horários disponíveis
-                      para a data escolhida.
-                    </p>
-
+                    <p>Horários disponíveis para a data escolhida.</p>
                   </div>
-
                 </div>
 
-                {!barbeiroSelecionado ||
-                  !servicoSelecionado ? (
-
+                {!barbeiroSelecionado || !servicoSelecionado ? (
                   <div className="empty-state">
+                    <strong>Selecione barbeiro e serviço</strong>
 
-                    <strong>
-                      Selecione barbeiro e serviço
-                    </strong>
-
-                    <p>
-                      Depois disso os
-                      horários disponíveis
-                      aparecerão aqui.
-                    </p>
-
+                    <p>Depois disso os horários disponíveis aparecerão aqui.</p>
                   </div>
-
                 ) : carregandoHorarios ? (
-
                   <div className="empty-state">
+                    <strong>Carregando horários...</strong>
 
-                    <strong>
-                      Carregando horários...
-                    </strong>
-
-                    <p>
-                      Consultando disponibilidade.
-                    </p>
-
+                    <p>Consultando disponibilidade.</p>
                   </div>
-
                 ) : erroHorarios ? (
                   <div className="empty-state" role="alert">
                     <p>{erroHorarios}</p>
-                    <button type="button" className="time-button" onClick={() => carregarHorariosDisponiveis()}>Tentar novamente</button>
+                    <button
+                      type="button"
+                      className="time-button"
+                      onClick={() => carregarHorariosDisponiveis()}
+                    >
+                      Tentar novamente
+                    </button>
                   </div>
-                ) : horariosDisponiveis.length ===
-                  0 ? (
-
+                ) : horariosDisponiveis.length === 0 ? (
                   <div className="empty-state">
+                    <strong>Nenhum horário disponível</strong>
 
-                    <strong>
-                      Nenhum horário disponível
-                    </strong>
-
-                    <p>
-                      Escolha outra data
-                      ou outro barbeiro.
-                    </p>
-
+                    <p>Escolha outra data ou outro barbeiro.</p>
                   </div>
-
                 ) : (
-
                   <>
-
                     <div className="hope-time-count" aria-live="polite">
                       {horariosDisponiveis.length} horários disponíveis
                     </div>
-                    {[{ nome: 'Manhã', icone: '☀', teste: h => h.inicio < '12:00' },
-                      { nome: 'Tarde e noite', icone: '◷', teste: h => h.inicio >= '12:00' }]
-                      .map(grupo => {
-                        const horarios = horariosDisponiveis.filter(grupo.teste);
-                        if (!horarios.length) return null;
-                        return (
-                          <div className="hope-time-group" key={grupo.nome}>
-                            <h4><span aria-hidden="true">{grupo.icone}</span> {grupo.nome}</h4>
-                            <div className="time-grid">
-                              {horarios.map(horario => (
-                                <button type="button" key={horario.inicio}
-                                  className={`time-button ${horarioSelecionado === horario.inicio ? 'selected' : ''}`}
-                                  aria-pressed={horarioSelecionado === horario.inicio}
-                                  onClick={() => selecionarHorario(horario.inicio)}>
-                                  <strong>{horario.inicio}</strong>
-                                  <small>{horarioSelecionado === horario.inicio ? '✓ Selecionado' : 'Disponível'}</small>
-                                </button>
-                              ))}
-                            </div>
+                    {[
+                      {
+                        nome: "Manhã",
+                        icone: "☀",
+                        teste: (h) => h.inicio < "12:00",
+                      },
+                      {
+                        nome: "Tarde e noite",
+                        icone: "◷",
+                        teste: (h) => h.inicio >= "12:00",
+                      },
+                    ].map((grupo) => {
+                      const horarios = horariosDisponiveis.filter(grupo.teste);
+                      if (!horarios.length) return null;
+                      return (
+                        <div className="hope-time-group" key={grupo.nome}>
+                          <h4>
+                            <span aria-hidden="true">{grupo.icone}</span>{" "}
+                            {grupo.nome}
+                          </h4>
+                          <div className="time-grid">
+                            {horarios.map((horario) => (
+                              <button
+                                type="button"
+                                key={horario.inicio}
+                                className={`time-button ${horarioSelecionado === horario.inicio ? "selected" : ""}`}
+                                aria-pressed={
+                                  horarioSelecionado === horario.inicio
+                                }
+                                onClick={() =>
+                                  selecionarHorario(horario.inicio)
+                                }
+                              >
+                                <strong>{horario.inicio}</strong>
+                                <small>
+                                  {horarioSelecionado === horario.inicio
+                                    ? "✓ Selecionado"
+                                    : "Disponível"}
+                                </small>
+                              </button>
+                            ))}
                           </div>
-                        );
-                      })}
-                    <p className="hope-time-note">Somente horários livres para o serviço escolhido são exibidos.</p>
-
+                        </div>
+                      );
+                    })}
+                    <p className="hope-time-note">
+                      Somente horários livres para o serviço escolhido são
+                      exibidos.
+                    </p>
                   </>
-
                 )}
-
               </section>
-
             </div>
 
             {/* =============================================
@@ -2291,173 +1616,93 @@ function AppAgendamento() {
             ============================================= */}
 
             <aside className="agendamento-sidebar">
-
               <section className="summary-card">
-
                 <div className="summary-header">
-
                   <div>
+                    <span>RESUMO</span>
 
-                    <span>
-                      RESUMO
-                    </span>
-
-                    <h3>
-                      Seu agendamento
-                    </h3>
-
+                    <h3>Seu agendamento</h3>
                   </div>
 
-                  <div className="summary-icon">
-                    ✓
-                  </div>
-
+                  <div className="summary-icon">✓</div>
                 </div>
 
                 <div className="summary-content">
-
                   <div className="summary-item">
-
-                    <span className="summary-icon-small">
-                      📅
-                    </span>
+                    <span className="summary-icon-small">📅</span>
 
                     <div>
-
-                      <small>
-                        Data
-                      </small>
+                      <small>Data</small>
 
                       <strong>
-
                         {dataSelecionada
-                          ? formatarData(
-                            dataSelecionada
-                          )
-                          : 'Não selecionada'}
-
+                          ? formatarData(dataSelecionada)
+                          : "Não selecionada"}
                       </strong>
-
                     </div>
-
                   </div>
 
                   <div className="summary-item">
-
-                    <span className="summary-icon-small">
-                      💈
-                    </span>
+                    <span className="summary-icon-small">💈</span>
 
                     <div>
-
-                      <small>
-                        Barbeiro
-                      </small>
+                      <small>Barbeiro</small>
 
                       <strong>
-
-                        {barbeiroAtual
-                          ? barbeiroAtual.nome
-                          : 'Não selecionado'}
-
+                        {barbeiroAtual ? barbeiroAtual.nome : "Não selecionado"}
                       </strong>
-
                     </div>
-
                   </div>
 
                   <div className="summary-item">
-
-                    <span className="summary-icon-small">
-                      ✂
-                    </span>
+                    <span className="summary-icon-small">✂</span>
 
                     <div>
-
-                      <small>
-                        Serviço
-                      </small>
+                      <small>Serviço</small>
 
                       <strong>
-
-                        {servicoAtual
-                          ? servicoAtual.nome
-                          : 'Não selecionado'}
-
+                        {servicoAtual ? servicoAtual.nome : "Não selecionado"}
                       </strong>
-
                     </div>
-
                   </div>
 
                   <div className="summary-item">
-
-                    <span className="summary-icon-small">
-                      🕐
-                    </span>
+                    <span className="summary-icon-small">🕐</span>
 
                     <div>
+                      <small>Horário</small>
 
-                      <small>
-                        Horário
-                      </small>
-
-                      <strong>
-                        {horarioSelecionado ||
-                          'Não selecionado'}
-                      </strong>
-
+                      <strong>{horarioSelecionado || "Não selecionado"}</strong>
                     </div>
-
                   </div>
-
                 </div>
 
                 <div className="summary-price">
-
-                  <span>
-                    Total
-                  </span>
+                  <span>Total</span>
 
                   <strong>
-
                     {servicoAtual
-                      ? formatarPreco(
-                        servicoAtual.preco
-                      )
-                      : 'R$ 0,00'}
-
+                      ? formatarPreco(servicoAtual.preco)
+                      : "R$ 0,00"}
                   </strong>
-
                 </div>
 
                 <button
                   type="button"
                   className="btn-confirmar"
-                  disabled={
-                    !formularioCompleto ||
-                    salvandoAgendamento
-                  }
-                  onClick={
-                    abrirConfirmacao
-                  }
+                  disabled={!formularioCompleto || salvandoAgendamento}
+                  onClick={abrirConfirmacao}
                 >
-
                   {modoReagendamento
-                    ? 'Reagendar atendimento'
-                    : 'Confirmar agendamento'}
-
+                    ? "Reagendar atendimento"
+                    : "Confirmar agendamento"}
                 </button>
 
                 {!formularioCompleto && (
-
                   <p className="summary-warning">
-                    Complete todas as
-                    etapas para continuar.
+                    Complete todas as etapas para continuar.
                   </p>
-
                 )}
-
               </section>
 
               {/* ===========================================
@@ -2465,104 +1710,48 @@ function AppAgendamento() {
               =========================================== */}
 
               {agendamento && (
-
                 <section className="next-appointment">
-
                   <div className="next-header">
-
                     <div>
+                      <span>PRÓXIMO ATENDIMENTO</span>
 
-                      <span>
-                        PRÓXIMO ATENDIMENTO
-                      </span>
-
-                      <h3>
-                        Agendamento confirmado
-                      </h3>
-
+                      <h3>Agendamento confirmado</h3>
                     </div>
 
-                    <div className="confirmed-badge">
-                      ✓
-                    </div>
-
+                    <div className="confirmed-badge">✓</div>
                   </div>
 
                   <div className="appointment-date">
+                    <strong>{formatarData(agendamento.data)}</strong>
 
-                    <strong>
-
-                      {formatarData(
-                        agendamento.data
-                      )}
-
-                    </strong>
-
-                    <span>
-                      às{' '}
-                      {
-                        agendamento.horario
-                      }
-                    </span>
-
+                    <span>às {agendamento.horario}</span>
                   </div>
 
                   <div className="appointment-details">
-
                     <div>
+                      <span>Barbeiro</span>
 
-                      <span>
-                        Barbeiro
-                      </span>
-
-                      <strong>
-                        {
-                          agendamento.barbeiroNome
-                        }
-                      </strong>
-
+                      <strong>{agendamento.barbeiroNome}</strong>
                     </div>
 
                     <div>
+                      <span>Serviço</span>
 
-                      <span>
-                        Serviço
-                      </span>
-
-                      <strong>
-                        {
-                          agendamento.servicoNome
-                        }
-                      </strong>
-
+                      <strong>{agendamento.servicoNome}</strong>
                     </div>
 
                     <div>
+                      <span>Valor</span>
 
-                      <span>
-                        Valor
-                      </span>
-
-                      <strong>
-
-                        {formatarPreco(
-                          agendamento.preco
-                        )}
-
-                      </strong>
-
+                      <strong>{formatarPreco(agendamento.preco)}</strong>
                     </div>
-
                   </div>
 
                   <div className="appointment-actions">
-
                     <button
                       type="button"
                       className="btn-reagendar"
-                      onClick={
-                        iniciarReagendamento
-                      }
+                      onClick={iniciarReagendamento}
                     >
                       ↻ Reagendar
                     </button>
@@ -2570,174 +1759,104 @@ function AppAgendamento() {
                     <button
                       type="button"
                       className="btn-cancelar"
-                      onClick={
-                        abrirCancelamento
-                      }
+                      onClick={abrirCancelamento}
                     >
                       Cancelar
                     </button>
-
                   </div>
-
                 </section>
-
               )}
-
             </aside>
-
           </div>
-
         )}
-
       </section>
 
       {/* ===================================================
           MODAL CONFIRMAÇÃO
       =================================================== */}
 
-      {checkout && <CheckoutOnline reserva={checkout} api={API_URL} headers={criarHeaders} onClose={() => {setCheckout(null); carregarHorariosDisponiveis();}} onApproved={() => {setCheckout(null); setHorarioSelecionado(null); carregarAgendamentoCliente(); carregarHorariosDisponiveis();}} />}
+      {checkout && (
+        <CheckoutOnline
+          reserva={checkout}
+          api={API_URL}
+          headers={criarHeaders}
+          onClose={() => {
+            setCheckout(null);
+            carregarHorariosDisponiveis();
+          }}
+          onApproved={() => {
+            setCheckout(null);
+            setHorarioSelecionado(null);
+            carregarAgendamentoCliente();
+            carregarHorariosDisponiveis();
+          }}
+        />
+      )}
       {modalConfirmacao && (
-
         <div
           className="modal-overlay"
-          onClick={() =>
-            !salvandoAgendamento &&
-            setModalConfirmacao(
-              false
-            )
-          }
+          onClick={() => !salvandoAgendamento && setModalConfirmacao(false)}
         >
-
-          <div
-            className="modal"
-            onClick={(event) =>
-              event.stopPropagation()
-            }
-          >
-
+          <div className="modal" onClick={(event) => event.stopPropagation()}>
             <button
               type="button"
               className="modal-close"
-              disabled={
-                salvandoAgendamento
-              }
-              onClick={() =>
-                setModalConfirmacao(
-                  false
-                )
-              }
+              disabled={salvandoAgendamento}
+              onClick={() => setModalConfirmacao(false)}
             >
               ×
             </button>
 
-            <div className="modal-icon success">
-              ✓
-            </div>
+            <div className="modal-icon success">✓</div>
 
             <h3>
-
               {modoReagendamento
-                ? 'Confirmar reagendamento?'
-                : 'Confirmar agendamento?'}
-
+                ? "Confirmar reagendamento?"
+                : "Confirmar agendamento?"}
             </h3>
 
-            <p>
-              Confira os detalhes
-              antes de confirmar.
-            </p>
+            <p>Confira os detalhes antes de confirmar.</p>
 
             <div className="modal-details">
-
               <div>
+                <span>Data</span>
 
-                <span>
-                  Data
-                </span>
-
-                <strong>
-                  {formatarData(
-                    dataSelecionada
-                  )}
-                </strong>
-
+                <strong>{formatarData(dataSelecionada)}</strong>
               </div>
 
               <div>
+                <span>Horário</span>
 
-                <span>
-                  Horário
-                </span>
-
-                <strong>
-                  {
-                    horarioSelecionado
-                  }
-                </strong>
-
+                <strong>{horarioSelecionado}</strong>
               </div>
 
               <div>
+                <span>Barbeiro</span>
 
-                <span>
-                  Barbeiro
-                </span>
-
-                <strong>
-                  {
-                    barbeiroAtual?.nome
-                  }
-                </strong>
-
+                <strong>{barbeiroAtual?.nome}</strong>
               </div>
 
               <div>
+                <span>Serviço</span>
 
-                <span>
-                  Serviço
-                </span>
-
-                <strong>
-                  {
-                    servicoAtual?.nome
-                  }
-                </strong>
-
+                <strong>{servicoAtual?.nome}</strong>
               </div>
 
               <div>
-
-                <span>
-                  Valor
-                </span>
+                <span>Valor</span>
 
                 <strong>
-
-                  {servicoAtual
-                    ? formatarPreco(
-                      servicoAtual.preco
-                    )
-                    : 'R$ 0,00'}
-
+                  {servicoAtual ? formatarPreco(servicoAtual.preco) : "R$ 0,00"}
                 </strong>
-
               </div>
-
             </div>
 
             <div className="modal-actions">
-
               <button
                 type="button"
                 className="modal-secondary"
-                disabled={
-                  salvandoAgendamento
-                }
-                onClick={() =>
-                  setModalConfirmacao(
-                    false
-                  )
-                }
+                disabled={salvandoAgendamento}
+                onClick={() => setModalConfirmacao(false)}
               >
                 Voltar
               </button>
@@ -2745,28 +1864,18 @@ function AppAgendamento() {
               <button
                 type="button"
                 className="modal-primary"
-                disabled={
-                  salvandoAgendamento || !formularioCompleto
-                }
-                onClick={
-                  confirmarAgendamento
-                }
+                disabled={salvandoAgendamento || !formularioCompleto}
+                onClick={confirmarAgendamento}
               >
-
                 {salvandoAgendamento
-                  ? 'Salvando...'
+                  ? "Salvando..."
                   : modoReagendamento
-                    ? 'Confirmar reagendamento'
-                    : 'Continuar para pagamento'}
-
+                    ? "Confirmar reagendamento"
+                    : "Continuar para pagamento"}
               </button>
-
             </div>
-
           </div>
-
         </div>
-
       )}
 
       {/* ===================================================
@@ -2774,97 +1883,44 @@ function AppAgendamento() {
       =================================================== */}
 
       {modalCancelamento && (
-
         <div
           className="modal-overlay"
-          onClick={() =>
-            !cancelandoAgendamento &&
-            setModalCancelamento(
-              false
-            )
-          }
+          onClick={() => !cancelandoAgendamento && setModalCancelamento(false)}
         >
-
-          <div
-            className="modal"
-            onClick={(event) =>
-              event.stopPropagation()
-            }
-          >
-
+          <div className="modal" onClick={(event) => event.stopPropagation()}>
             <button
               type="button"
               className="modal-close"
-              disabled={
-                cancelandoAgendamento
-              }
-              onClick={() =>
-                setModalCancelamento(
-                  false
-                )
-              }
+              disabled={cancelandoAgendamento}
+              onClick={() => setModalCancelamento(false)}
             >
               ×
             </button>
 
-            <div className="modal-icon danger">
-              !
-            </div>
+            <div className="modal-icon danger">!</div>
 
-            <h3>
-              Cancelar agendamento?
-            </h3>
+            <h3>Cancelar agendamento?</h3>
 
-            <p>
-              Tem certeza que deseja
-              cancelar este atendimento?
-            </p>
+            <p>Tem certeza que deseja cancelar este atendimento?</p>
 
             {agendamento && (
-
               <div className="cancel-info">
-
                 <strong>
-
-                  {formatarData(
-                    agendamento.data
-                  )}{' '}
-                  às{' '}
-                  {
-                    agendamento.horario
-                  }
-
+                  {formatarData(agendamento.data)} às {agendamento.horario}
                 </strong>
 
                 <span>
-
-                  {
-                    agendamento.servicoNome
-                  }{' '}
-                  com{' '}
-                  {
-                    agendamento.barbeiroNome
-                  }
-
+                  {agendamento.servicoNome} com {agendamento.barbeiroNome}
                 </span>
-
               </div>
-
             )}
 
             <div className="modal-actions">
-
               <button
                 type="button"
                 className="modal-secondary"
-                disabled={
-                  cancelandoAgendamento
-                }
-                onClick={() =>
-                  setModalCancelamento(
-                    false
-                  )
-                }
+                disabled={cancelandoAgendamento}
+                onClick={() => setModalCancelamento(false)}
               >
                 Voltar
               </button>
@@ -2872,28 +1928,15 @@ function AppAgendamento() {
               <button
                 type="button"
                 className="modal-danger"
-                disabled={
-                  cancelandoAgendamento
-                }
-                onClick={
-                  confirmarCancelamento
-                }
+                disabled={cancelandoAgendamento}
+                onClick={confirmarCancelamento}
               >
-
-                {cancelandoAgendamento
-                  ? 'Cancelando...'
-                  : 'Sim, cancelar'}
-
+                {cancelandoAgendamento ? "Cancelando..." : "Sim, cancelar"}
               </button>
-
             </div>
-
           </div>
-
         </div>
-
       )}
-
     </main>
   );
 }

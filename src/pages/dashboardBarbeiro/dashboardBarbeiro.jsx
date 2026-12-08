@@ -1,5 +1,6 @@
 import ExpedienteDia from "../HorariosBarbeiros/ExpedienteDia";
 import PainelBI from "../../components/bi/PainelBI";
+import SinoNotificacoes from "../../components/notificacoes/SinoNotificacoes";
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import './dashboardBarbeiro.css';
@@ -501,37 +502,62 @@ function DashboardBarbeiro() {
 
   return (
     <main className="barbeiro-dashboard-page">
-      <header className="barbeiro-dashboard-header">
-        <div className="barbeiro-dashboard-logo">
-          <img
-            src={logoHope}
-            alt="Hope Barbearia"
-          />
-        </div>
+     <header className="barbeiro-dashboard-header">
 
-        <div className="barbeiro-dashboard-title">
-          <h1>Painel</h1>
-          <p>Painel do barbeiro</p>
-        </div>
+  <div className="barbeiro-dashboard-logo">
 
-        <Link
-          to="/perfil"
-          className="barbeiro-dashboard-user"
-          title="Abrir meu perfil"
-        >
-          <div className="user-avatar">
-            {inicialUsuario}
-          </div>
+    <img
+      src={logoHope}
+      alt="Hope Barbearia"
+    />
 
-          <div className="user-info">
-            <strong>
-              {usuario?.usuario_nome || 'Barbeiro'}
-            </strong>
-            <span>Minha conta</span>
-          </div>
-        </Link>
-      </header>
+  </div>
 
+  <div className="barbeiro-dashboard-title">
+
+    <h1>Painel</h1>
+
+    <p>Painel do barbeiro</p>
+
+  </div>
+
+  <div className="hope-barbeiro-header-acoes">
+
+    {/* SINO DE NOTIFICACOES */}
+
+    <SinoNotificacoes />
+
+    {/* PERFIL DO BARBEIRO */}
+
+    <Link
+      to="/perfil"
+      className="barbeiro-dashboard-user"
+      title="Abrir meu perfil"
+    >
+
+      <div className="user-avatar">
+
+        {inicialUsuario}
+
+      </div>
+
+      <div className="user-info">
+
+        <strong>
+
+          {usuario?.usuario_nome || 'Barbeiro'}
+
+        </strong>
+
+        <span>Minha conta</span>
+
+      </div>
+
+    </Link>
+
+  </div>
+
+</header>
       <section className="barbeiro-dashboard-content">
         <div className="dashboard-heading">
           <div>
