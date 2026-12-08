@@ -74,10 +74,7 @@
   border: 1px solid #ebce80;
   border-radius: 22px;
 
-  background: linear-gradient(145deg,
-      #f0d77a,
-      #d4af37,
-      #b58c26);
+  background: linear-gradient(145deg, #f0d77a, #d4af37, #b58c26);
 
   color: #111111;
 
@@ -151,8 +148,7 @@
 
   background: var(--hope-background);
 
-  box-shadow:
-    0 20px 65px rgba(0, 0, 0, 0.65);
+  box-shadow: 0 20px 65px rgba(0, 0, 0, 0.65);
 
   animation: hopeIAAbrir 0.22s ease;
 }
@@ -194,9 +190,7 @@
   margin: 0;
   padding: 15px 16px;
 
-  background: linear-gradient(135deg,
-      #252116,
-      #181818 75%);
+  background: linear-gradient(135deg, #252116, #181818 75%);
 
   border: none;
   border-bottom: 1px solid #51452b;
@@ -232,9 +226,7 @@
 
   border-radius: 14px;
 
-  background: linear-gradient(145deg,
-      #ebce80,
-      #d4af37);
+  background: linear-gradient(145deg, #ebce80, #d4af37);
 
   color: #111111;
 }
@@ -271,7 +263,7 @@
   color: var(--hope-green);
 }
 
-.hope-ia-container .hope-ia-status>span {
+.hope-ia-container .hope-ia-status > span {
   width: 7px;
   height: 7px;
 
@@ -281,8 +273,7 @@
 
   background: var(--hope-green);
 
-  box-shadow:
-    0 0 8px rgba(112, 217, 155, 0.4);
+  box-shadow: 0 0 8px rgba(112, 217, 155, 0.4);
 }
 
 /* ==========================================
@@ -430,9 +421,7 @@
 .hope-ia-container .hope-ia-mensagem-usuario .hope-ia-balao {
   max-width: 82%;
 
-  background: linear-gradient(135deg,
-      #ebce80,
-      #d4af37);
+  background: linear-gradient(135deg, #ebce80, #d4af37);
 
   color: #171717;
 
@@ -601,9 +590,7 @@
 
   text-align: left;
 
-  background: linear-gradient(145deg,
-      #252116,
-      #1c1c1c);
+  background: linear-gradient(145deg, #252116, #1c1c1c);
 
   color: #eaeaea;
 
@@ -619,12 +606,12 @@
   transform: translateY(-2px);
 }
 
-.hope-ia-container .hope-ia-sugestao>svg {
+.hope-ia-container .hope-ia-sugestao > svg {
   flex-shrink: 0;
   color: var(--hope-gold);
 }
 
-.hope-ia-container .hope-ia-sugestao>span {
+.hope-ia-container .hope-ia-sugestao > span {
   flex: 1;
 
   font-size: 12px;
@@ -632,7 +619,7 @@
   line-height: 1.5;
 }
 
-.hope-ia-container .hope-ia-sugestao>svg:last-child {
+.hope-ia-container .hope-ia-sugestao > svg:last-child {
   color: #8f7d4a;
 }
 
@@ -767,9 +754,7 @@
 
   padding: 12px;
 
-  background: linear-gradient(145deg,
-      #252525,
-      #171717);
+  background: linear-gradient(145deg, #252525, #171717);
 
   border: 1px solid #49412e;
   border-radius: 12px;
@@ -901,10 +886,7 @@
 
   border-radius: 20px;
 
-  background: linear-gradient(90deg,
-      #a78324,
-      #d4af37,
-      #ebce80);
+  background: linear-gradient(90deg, #a78324, #d4af37, #ebce80);
 
   transition: width 0.5s ease;
 }
@@ -930,12 +912,10 @@
   border: 1px solid #8c7130;
   border-radius: 12px;
 
-  background: linear-gradient(135deg,
-      #30281a,
-      #1c1c1c);
+  background: linear-gradient(135deg, #30281a, #1c1c1c);
 }
 
-.hope-ia-container .hope-ia-proximo-card>strong {
+.hope-ia-container .hope-ia-proximo-card > strong {
   color: var(--hope-gold-light);
 
   font-size: 17px;
@@ -977,7 +957,9 @@
   display: grid;
 
   grid-template-columns:
-    65px minmax(0, 1fr) auto;
+    65px
+    minmax(0, 1fr)
+    auto;
 
   align-items: center;
 
@@ -1376,8 +1358,7 @@
 .hope-ia-container .hope-ia-form textarea:focus {
   border-color: var(--hope-gold);
 
-  box-shadow:
-    0 0 0 3px rgba(212, 175, 55, 0.08);
+  box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.08);
 }
 
 .hope-ia-container .hope-ia-enviar {
@@ -1395,9 +1376,7 @@
   border: 1px solid var(--hope-gold);
   border-radius: 12px;
 
-  background: linear-gradient(145deg,
-      #ebce80,
-      #d4af37);
+  background: linear-gradient(145deg, #ebce80, #d4af37);
 
   color: #111111;
 
@@ -1438,9 +1417,7 @@
 ========================================== */
 
 .hope-ia-container.hope-ia-perfil-barbeiro .hope-ia-header {
-  background: linear-gradient(135deg,
-      #302719,
-      #191919 80%);
+  background: linear-gradient(135deg, #302719, #191919 80%);
 }
 
 .hope-ia-container.hope-ia-perfil-barbeiro .hope-ia-indicador-card {
@@ -1572,11 +1549,11 @@
     gap: 6px;
   }
 
-  .hope-ia-container .hope-ia-sugestao>span {
+  .hope-ia-container .hope-ia-sugestao > span {
     font-size: 11px;
   }
 
-  .hope-ia-container .hope-ia-sugestao>svg:last-child {
+  .hope-ia-container .hope-ia-sugestao > svg:last-child {
     display: none;
   }
 
@@ -1606,7 +1583,8 @@
 
   .hope-ia-container .hope-ia-agenda-item {
     grid-template-columns:
-      55px minmax(0, 1fr);
+      55px
+      minmax(0, 1fr);
 
     gap: 7px;
 
@@ -1674,7 +1652,6 @@
 ========================================== */
 
 @media (prefers-reduced-motion: reduce) {
-
   .hope-ia-container *,
   .hope-ia-container *::before,
   .hope-ia-container *::after {

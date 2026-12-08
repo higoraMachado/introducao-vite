@@ -1,4 +1,3 @@
-
 import { useEffect, useRef, useState } from "react";
 import ReactMarkdown from "react-markdown";
 
@@ -35,8 +34,7 @@ import "./AssistenteIA.css";
 // ==========================================
 
 const API_URL = (
-  import.meta.env.VITE_API_URL ||
-  "http://localhost:3333"
+  import.meta.env.VITE_API_URL || "http://localhost:3333"
 ).replace(/\/+$/, "");
 
 const LIMITE_HISTORICO = 20;
@@ -49,9 +47,7 @@ const LIMITE_TOTAL_HISTORICO = 24000;
 
 function obterUsuarioLogado() {
   try {
-    const usuario = JSON.parse(
-      localStorage.getItem("usuario") || "null"
-    );
+    const usuario = JSON.parse(localStorage.getItem("usuario") || "null");
 
     const token = localStorage.getItem("token");
 
@@ -68,21 +64,14 @@ function obterUsuarioLogado() {
 
       token,
 
-      perfil:
-        tipo === 1
-          ? "administrador"
-          : "barbeiro",
+      perfil: tipo === 1 ? "administrador" : "barbeiro",
 
       primeiroNome:
         String(usuario.usuario_nome || "")
           .trim()
-          .split(/\s+/)[0] ||
-        (tipo === 1 ? "Administrador" : "Barbeiro"),
+          .split(/\s+/)[0] || (tipo === 1 ? "Administrador" : "Barbeiro"),
 
-      rota:
-        tipo === 1
-          ? "/ia/conversar"
-          : "/ia/barbeiro/conversar",
+      rota: tipo === 1 ? "/ia/conversar" : "/ia/barbeiro/conversar",
     };
   } catch {
     return null;
@@ -94,11 +83,9 @@ function obterUsuarioLogado() {
 // ==========================================
 
 function criarMensagemInicial(usuario) {
-  const nome =
-    usuario?.primeiroNome || "Usuário";
+  const nome = usuario?.primeiroNome || "Usuário";
 
-  const barbeiro =
-    usuario?.tipo === 2;
+  const barbeiro = usuario?.tipo === 2;
 
   return {
     id: "inicial",
@@ -107,22 +94,21 @@ function criarMensagemInicial(usuario) {
 
     texto: barbeiro
       ? `Olá, ${nome}! 👋\n\n` +
-      "Sou a **Hope IA**, sua assistente profissional " +
-      "da Barbearia Hope.\n\n" +
-      "Posso ajudar você a organizar sua agenda, " +
-      "acompanhar seus atendimentos, consultar suas " +
-      "comissões e melhorar seu desempenho.\n\n" +
-      "Também consigo lembrar o contexto da nossa conversa.\n\n" +
-      "Como posso ajudar hoje?"
-
+        "Sou a **Hope IA**, sua assistente profissional " +
+        "da Barbearia Hope.\n\n" +
+        "Posso ajudar você a organizar sua agenda, " +
+        "acompanhar seus atendimentos, consultar suas " +
+        "comissões e melhorar seu desempenho.\n\n" +
+        "Também consigo lembrar o contexto da nossa conversa.\n\n" +
+        "Como posso ajudar hoje?"
       : `Olá, ${nome}! 👋\n\n` +
-      "Sou a **Hope IA**, sua assistente inteligente " +
-      "da Barbearia Hope.\n\n" +
-      "Posso ajudar você a analisar o financeiro, " +
-      "agendamentos, estoque e desempenho da barbearia.\n\n" +
-      "Também consigo comparar períodos e lembrar " +
-      "o contexto da nossa conversa.\n\n" +
-      "Como posso ajudar hoje?",
+        "Sou a **Hope IA**, sua assistente inteligente " +
+        "da Barbearia Hope.\n\n" +
+        "Posso ajudar você a analisar o financeiro, " +
+        "agendamentos, estoque e desempenho da barbearia.\n\n" +
+        "Também consigo comparar períodos e lembrar " +
+        "o contexto da nossa conversa.\n\n" +
+        "Como posso ajudar hoje?",
   };
 }
 
@@ -133,43 +119,37 @@ function criarMensagemInicial(usuario) {
 const sugestoesAdministrador = [
   {
     titulo: "Analisar meu faturamento",
-    pergunta:
-      "Como está o desempenho financeiro da barbearia neste mês?",
+    pergunta: "Como está o desempenho financeiro da barbearia neste mês?",
     Icone: TrendingUp,
   },
 
   {
     titulo: "Consultar agendamentos",
-    pergunta:
-      "Faça uma análise dos agendamentos deste mês.",
+    pergunta: "Faça uma análise dos agendamentos deste mês.",
     Icone: CalendarDays,
   },
 
   {
     titulo: "Verificar meu estoque",
-    pergunta:
-      "Quais produtos precisam de reposição no estoque?",
+    pergunta: "Quais produtos precisam de reposição no estoque?",
     Icone: Package,
   },
 
   {
     titulo: "Comparar períodos",
-    pergunta:
-      "Compare o desempenho financeiro do mês passado com o mês atual.",
+    pergunta: "Compare o desempenho financeiro do mês passado com o mês atual.",
     Icone: BarChart3,
   },
 
   {
     titulo: "Análise anual",
-    pergunta:
-      "Faça uma análise financeira da barbearia neste ano.",
+    pergunta: "Faça uma análise financeira da barbearia neste ano.",
     Icone: Wallet,
   },
 
   {
     titulo: "Sugestões de melhorias",
-    pergunta:
-      "Quais melhorias você recomenda para a barbearia?",
+    pergunta: "Quais melhorias você recomenda para a barbearia?",
     Icone: Lightbulb,
   },
 ];
@@ -181,57 +161,49 @@ const sugestoesAdministrador = [
 const sugestoesBarbeiro = [
   {
     titulo: "Minha agenda de hoje",
-    pergunta:
-      "Quais são meus agendamentos de hoje?",
+    pergunta: "Quais são meus agendamentos de hoje?",
     Icone: CalendarDays,
   },
 
   {
     titulo: "Próximo atendimento",
-    pergunta:
-      "Qual é meu próximo atendimento?",
+    pergunta: "Qual é meu próximo atendimento?",
     Icone: Clock,
   },
 
   {
     titulo: "Meu desempenho",
-    pergunta:
-      "Como está meu desempenho profissional neste mês?",
+    pergunta: "Como está meu desempenho profissional neste mês?",
     Icone: TrendingUp,
   },
 
   {
     titulo: "Horários disponíveis",
-    pergunta:
-      "Quais horários tenho disponíveis amanhã?",
+    pergunta: "Quais horários tenho disponíveis amanhã?",
     Icone: CalendarDays,
   },
 
   {
     titulo: "Minhas comissões",
-    pergunta:
-      "Quanto tenho de comissão registrada neste mês?",
+    pergunta: "Quanto tenho de comissão registrada neste mês?",
     Icone: Wallet,
   },
 
   {
     titulo: "Comparar períodos",
-    pergunta:
-      "Compare meu desempenho do mês passado com o mês atual.",
+    pergunta: "Compare meu desempenho do mês passado com o mês atual.",
     Icone: BarChart3,
   },
 
   {
     titulo: "Meus serviços",
-    pergunta:
-      "Quais são meus serviços mais procurados neste mês?",
+    pergunta: "Quais são meus serviços mais procurados neste mês?",
     Icone: Scissors,
   },
 
   {
     titulo: "Dicas para melhorar",
-    pergunta:
-      "Como posso melhorar meu desempenho profissional?",
+    pergunta: "Como posso melhorar meu desempenho profissional?",
     Icone: Lightbulb,
   },
 ];
@@ -261,13 +233,10 @@ function formatarMoeda(valor) {
     return "Indisponível";
   }
 
-  return Number(valor).toLocaleString(
-    "pt-BR",
-    {
-      style: "currency",
-      currency: "BRL",
-    }
-  );
+  return Number(valor).toLocaleString("pt-BR", {
+    style: "currency",
+    currency: "BRL",
+  });
 }
 
 function formatarNumero(valor) {
@@ -275,25 +244,17 @@ function formatarNumero(valor) {
     return "Indisponível";
   }
 
-  return Number(valor).toLocaleString(
-    "pt-BR"
-  );
+  return Number(valor).toLocaleString("pt-BR");
 }
 
-function formatarPercentual(
-  valor,
-  mostrarSinal = false
-) {
+function formatarPercentual(valor, mostrarSinal = false) {
   if (!numeroValido(valor)) {
     return "Não aplicável";
   }
 
   const numero = Number(valor);
 
-  const sinal =
-    mostrarSinal && numero > 0
-      ? "+"
-      : "";
+  const sinal = mostrarSinal && numero > 0 ? "+" : "";
 
   return (
     sinal +
@@ -308,11 +269,7 @@ function formatarPercentual(
 function formatarData(data) {
   if (!data) return "";
 
-  return String(data)
-    .slice(0, 10)
-    .split("-")
-    .reverse()
-    .join("/");
+  return String(data).slice(0, 10).split("-").reverse().join("/");
 }
 
 function formatarHorario(data) {
@@ -320,12 +277,9 @@ function formatarHorario(data) {
 
   const texto = String(data);
 
-  const correspondencia =
-    texto.match(/(\d{2}:\d{2})/);
+  const correspondencia = texto.match(/(\d{2}:\d{2})/);
 
-  return correspondencia
-    ? correspondencia[1]
-    : texto;
+  return correspondencia ? correspondencia[1] : texto;
 }
 
 // ==========================================
@@ -337,36 +291,25 @@ function prepararHistorico(mensagens) {
     .filter(
       (mensagem) =>
         mensagem.id !== "inicial" &&
-        ["usuario", "ia"].includes(
-          mensagem.tipo
-        ) &&
+        ["usuario", "ia"].includes(mensagem.tipo) &&
         typeof mensagem.texto === "string" &&
-        mensagem.texto.trim()
+        mensagem.texto.trim(),
     )
     .slice(-LIMITE_HISTORICO)
     .map((mensagem) => ({
       tipo: mensagem.tipo,
 
-      texto: mensagem.texto
-        .trim()
-        .slice(0, LIMITE_MENSAGEM),
+      texto: mensagem.texto.trim().slice(0, LIMITE_MENSAGEM),
     }));
 
   const historico = [];
 
   let totalCaracteres = 0;
 
-  for (
-    let i = mensagensValidas.length - 1;
-    i >= 0;
-    i--
-  ) {
+  for (let i = mensagensValidas.length - 1; i >= 0; i--) {
     const mensagem = mensagensValidas[i];
 
-    if (
-      totalCaracteres + mensagem.texto.length >
-      LIMITE_TOTAL_HISTORICO
-    ) {
+    if (totalCaracteres + mensagem.texto.length > LIMITE_TOTAL_HISTORICO) {
       break;
     }
 
@@ -382,17 +325,13 @@ function prepararHistorico(mensagens) {
 // COMPONENTE DE PERÍODOS
 // ==========================================
 
-function PeriodosConsultados({
-  periodos = [],
-}) {
+function PeriodosConsultados({ periodos = [] }) {
   if (!periodos.length) return null;
 
   return (
     <div className="hope-ia-periodos">
-
       <div className="hope-ia-bloco-titulo">
         <CalendarDays size={15} />
-
         Períodos consultados
       </div>
 
@@ -403,9 +342,7 @@ function PeriodosConsultados({
             className="hope-ia-periodo-card"
           >
             <div className="hope-ia-periodo-topo">
-              <strong>
-                {periodo.nome || "Período"}
-              </strong>
+              <strong>{periodo.nome || "Período"}</strong>
 
               {numeroValido(periodo.dias) && (
                 <span className="hope-ia-periodo-dias">
@@ -440,12 +377,7 @@ function PeriodosConsultados({
 // CARD DE INDICADOR
 // ==========================================
 
-function CardIndicador({
-  titulo,
-  Icone,
-  valor,
-  formato = "numero",
-}) {
+function CardIndicador({ titulo, Icone, valor, formato = "numero" }) {
   let valorFormatado;
 
   if (formato === "moeda") {
@@ -458,17 +390,13 @@ function CardIndicador({
 
   return (
     <div className="hope-ia-indicador-card">
-
       <div className="hope-ia-indicador-topo">
         <Icone size={16} />
 
         <span>{titulo}</span>
       </div>
 
-      <strong className="hope-ia-indicador-valor">
-        {valorFormatado}
-      </strong>
-
+      <strong className="hope-ia-indicador-valor">{valorFormatado}</strong>
     </div>
   );
 }
@@ -477,22 +405,17 @@ function CardIndicador({
 // INDICADORES DO BARBEIRO
 // ==========================================
 
-function IndicadoresBarbeiro({
-  indicadores,
-}) {
+function IndicadoresBarbeiro({ indicadores }) {
   if (!indicadores) return null;
 
   return (
     <div className="hope-ia-barbeiro-indicadores">
-
       <div className="hope-ia-bloco-titulo">
         <BarChart3 size={16} />
-
         Meu desempenho profissional
       </div>
 
       <div className="hope-ia-indicadores-grid">
-
         <CardIndicador
           titulo="Agendamentos"
           Icone={CalendarDays}
@@ -544,31 +467,26 @@ function IndicadoresBarbeiro({
           valor={indicadores.taxaConclusao}
           formato="percentual"
         />
-
       </div>
 
       <div className="hope-ia-barbeiro-aviso">
         <Info size={14} />
 
         <span>
-          Comissão registrada não significa
-          necessariamente comissão paga.
+          Comissão registrada não significa necessariamente comissão paga.
         </span>
       </div>
 
-      {Number(
-        indicadores.atendimentosSemComissao
-      ) > 0 && (
-          <div className="hope-ia-barbeiro-aviso">
-            <Info size={14} />
+      {Number(indicadores.atendimentosSemComissao) > 0 && (
+        <div className="hope-ia-barbeiro-aviso">
+          <Info size={14} />
 
-            <span>
-              {indicadores.atendimentosSemComissao}
-              {" atendimento(s) sem comissão registrada."}
-            </span>
-          </div>
-        )}
-
+          <span>
+            {indicadores.atendimentosSemComissao}
+            {" atendimento(s) sem comissão registrada."}
+          </span>
+        </div>
+      )}
     </div>
   );
 }
@@ -577,70 +495,49 @@ function IndicadoresBarbeiro({
 // SERVIÇOS MAIS PROCURADOS
 // ==========================================
 
-function ServicosMaisProcurados({
-  desempenhos = [],
-}) {
+function ServicosMaisProcurados({ desempenhos = [] }) {
   if (desempenhos.length !== 1) {
     return null;
   }
 
-  const servicos = [
-    ...(desempenhos[0]?.servicos || []),
-  ]
-    .sort(
-      (a, b) =>
-        Number(b.agendamentos || 0) -
-        Number(a.agendamentos || 0)
-    )
+  const servicos = [...(desempenhos[0]?.servicos || [])]
+    .sort((a, b) => Number(b.agendamentos || 0) - Number(a.agendamentos || 0))
     .slice(0, 5);
 
   if (!servicos.length) return null;
 
   const maiorQuantidade = Math.max(
     1,
-    ...servicos.map(
-      (item) =>
-        Number(item.agendamentos || 0)
-    )
+    ...servicos.map((item) => Number(item.agendamentos || 0)),
   );
 
   return (
     <div className="hope-ia-barbeiro-servicos">
-
       <div className="hope-ia-bloco-titulo">
         <Scissors size={16} />
-
         Serviços mais procurados
       </div>
 
       {servicos.map((item, index) => (
-        <div
-          key={`${item.servico}-${index}`}
-          className="hope-ia-servico-item"
-        >
+        <div key={`${item.servico}-${index}`} className="hope-ia-servico-item">
           <div className="hope-ia-servico-topo">
             <span>{item.servico}</span>
 
-            <strong>
-              {formatarNumero(item.agendamentos)}
-            </strong>
+            <strong>{formatarNumero(item.agendamentos)}</strong>
           </div>
 
           <div className="hope-ia-servico-trilho">
             <div
               className="hope-ia-servico-barra"
               style={{
-                width: `${(
-                    Number(item.agendamentos || 0) /
-                    maiorQuantidade
-                  ) * 100
-                  }%`,
+                width: `${
+                  (Number(item.agendamentos || 0) / maiorQuantidade) * 100
+                }%`,
               }}
             />
           </div>
         </div>
       ))}
-
     </div>
   );
 }
@@ -649,25 +546,18 @@ function ServicosMaisProcurados({
 // PRÓXIMO ATENDIMENTO
 // ==========================================
 
-function ProximoAtendimento({
-  atendimento,
-}) {
+function ProximoAtendimento({ atendimento }) {
   if (!atendimento) return null;
 
   return (
     <div className="hope-ia-proximo-atendimento">
-
       <div className="hope-ia-bloco-titulo">
         <Clock size={16} />
-
         Próximo atendimento
       </div>
 
       <div className="hope-ia-proximo-card">
-
-        <strong>
-          {atendimento.servico || "Serviço"}
-        </strong>
+        <strong>{atendimento.servico || "Serviço"}</strong>
 
         <div className="hope-ia-proximo-info">
           <CalendarDays size={14} />
@@ -683,12 +573,8 @@ function ProximoAtendimento({
           {formatarHorario(atendimento.fim)}
         </div>
 
-        <span className="hope-ia-agenda-status">
-          {atendimento.status}
-        </span>
-
+        <span className="hope-ia-agenda-status">{atendimento.status}</span>
       </div>
-
     </div>
   );
 }
@@ -697,10 +583,7 @@ function ProximoAtendimento({
 // AGENDA DO BARBEIRO
 // ==========================================
 
-function AgendaBarbeiro({
-  agenda,
-  pergunta,
-}) {
+function AgendaBarbeiro({ agenda, pergunta }) {
   if (!agenda) return null;
 
   const texto = String(pergunta || "")
@@ -709,23 +592,18 @@ function AgendaBarbeiro({
     .toLowerCase();
 
   const consultaAgenda =
-    /\b(agenda|agendamentos|atendimento|atendimentos|horario|horarios)\b/
-      .test(texto);
+    /\b(agenda|agendamentos|atendimento|atendimentos|horario|horarios)\b/.test(
+      texto,
+    );
 
-  const consultaProximo =
-    /\b(proximo|proxima)\b/.test(texto);
+  const consultaProximo = /\b(proximo|proxima)\b/.test(texto);
 
-  const consultaFuturo =
-    /\b(hoje|amanha)\b/.test(texto);
+  const consultaFuturo = /\b(hoje|amanha)\b/.test(texto);
 
   if (!consultaAgenda) return null;
 
   if (consultaProximo && !consultaFuturo) {
-    return (
-      <ProximoAtendimento
-        atendimento={agenda.proximoAtendimento}
-      />
-    );
+    return <ProximoAtendimento atendimento={agenda.proximoAtendimento} />;
   }
 
   let dia = agenda.hoje;
@@ -744,24 +622,17 @@ function AgendaBarbeiro({
 
   if (!dia) return null;
 
-  const agendamentos = Array.isArray(
-    dia.agendamentos
-  )
-    ? dia.agendamentos
-    : [];
+  const agendamentos = Array.isArray(dia.agendamentos) ? dia.agendamentos : [];
 
   return (
     <div className="hope-ia-agenda-barbeiro">
-
       <div className="hope-ia-bloco-titulo">
         <CalendarDays size={16} />
 
         {titulo}
       </div>
 
-      <div className="hope-ia-agenda-data">
-        {formatarData(dia.data)}
-      </div>
+      <div className="hope-ia-agenda-data">{formatarData(dia.data)}</div>
 
       {agendamentos.length === 0 ? (
         <div className="hope-ia-agenda-vazia">
@@ -769,32 +640,25 @@ function AgendaBarbeiro({
         </div>
       ) : (
         agendamentos.map((item, index) => (
-          <div
-            key={item.id || index}
-            className="hope-ia-agenda-item"
-          >
+          <div key={item.id || index} className="hope-ia-agenda-item">
             <div className="hope-ia-agenda-horario">
               <Clock size={14} />
 
-              <strong>
-                {formatarHorario(item.inicio)}
-              </strong>
+              <strong>{formatarHorario(item.inicio)}</strong>
             </div>
 
             <div className="hope-ia-agenda-detalhes">
               <strong>{item.servico}</strong>
 
-              <span>
-                Até {formatarHorario(item.fim)}
-              </span>
+              <span>Até {formatarHorario(item.fim)}</span>
             </div>
 
             <span
               className={
                 "hope-ia-agenda-status " +
-                `hope-ia-status-${String(
-                  item.status || ""
-                ).toLowerCase().replace(/[^a-z_]/g, "")}`
+                `hope-ia-status-${String(item.status || "")
+                  .toLowerCase()
+                  .replace(/[^a-z_]/g, "")}`
               }
             >
               {item.status}
@@ -802,7 +666,6 @@ function AgendaBarbeiro({
           </div>
         ))
       )}
-
     </div>
   );
 }
@@ -820,27 +683,18 @@ function CardComparacao({
 }) {
   if (!dados) return null;
 
-  const formatar =
-    formato === "moeda"
-      ? formatarMoeda
-      : formatarNumero;
+  const formatar = formato === "moeda" ? formatarMoeda : formatarNumero;
 
-  const variacao =
-    dados.variacaoPercentual;
+  const variacao = dados.variacaoPercentual;
 
-  const possuiVariacao =
-    numeroValido(variacao);
+  const possuiVariacao = numeroValido(variacao);
 
   const numero = Number(variacao);
 
-  let classe =
-    "hope-ia-variacao-neutra";
+  let classe = "hope-ia-variacao-neutra";
 
   if (possuiVariacao && numero !== 0) {
-    const positivo =
-      inverter
-        ? numero < 0
-        : numero > 0;
+    const positivo = inverter ? numero < 0 : numero > 0;
 
     classe = positivo
       ? "hope-ia-variacao-positiva"
@@ -849,7 +703,6 @@ function CardComparacao({
 
   return (
     <div className="hope-ia-indicador-card">
-
       <div className="hope-ia-indicador-topo">
         <Icone size={16} />
 
@@ -860,18 +713,10 @@ function CardComparacao({
         {formatar(dados.atual)}
       </strong>
 
-      <div
-        className={
-          `hope-ia-indicador-variacao ${classe}`
-        }
-      >
-        {possuiVariacao && numero > 0 && (
-          <TrendingUp size={14} />
-        )}
+      <div className={`hope-ia-indicador-variacao ${classe}`}>
+        {possuiVariacao && numero > 0 && <TrendingUp size={14} />}
 
-        {possuiVariacao && numero < 0 && (
-          <TrendingDown size={14} />
-        )}
+        {possuiVariacao && numero < 0 && <TrendingDown size={14} />}
 
         {formatarPercentual(variacao, true)}
       </div>
@@ -879,7 +724,6 @@ function CardComparacao({
       <span className="hope-ia-indicador-anterior">
         Anterior: {formatar(dados.anterior)}
       </span>
-
     </div>
   );
 }
@@ -888,47 +732,32 @@ function CardComparacao({
 // COMPARAÇÕES DE PERÍODOS
 // ==========================================
 
-function ComparacoesMensagem({
-  comparacoes = [],
-  perfil,
-}) {
+function ComparacoesMensagem({ comparacoes = [], perfil }) {
   if (!comparacoes.length) return null;
 
-  const barbeiro =
-    perfil === "barbeiro";
+  const barbeiro = perfil === "barbeiro";
 
   return (
     <div className="hope-ia-comparacoes-lista">
-
       {comparacoes.map((comparacao, index) => (
-        <div
-          key={index}
-          className="hope-ia-comparativo"
-        >
+        <div key={index} className="hope-ia-comparativo">
           <div className="hope-ia-bloco-titulo">
             <BarChart3 size={16} />
 
-            {barbeiro
-              ? "Comparativo profissional"
-              : "Comparativo financeiro"}
+            {barbeiro ? "Comparativo profissional" : "Comparativo financeiro"}
           </div>
 
           <div className="hope-ia-comparativo-nomes">
             <span>
-              {comparacao.periodoAnterior?.nome ||
-                "Período anterior"}
+              {comparacao.periodoAnterior?.nome || "Período anterior"}
             </span>
 
             <ChevronRight size={15} />
 
-            <strong>
-              {comparacao.periodoAtual?.nome ||
-                "Período atual"}
-            </strong>
+            <strong>{comparacao.periodoAtual?.nome || "Período atual"}</strong>
           </div>
 
           <div className="hope-ia-indicadores-grid">
-
             {barbeiro ? (
               <>
                 <CardComparacao
@@ -1009,7 +838,6 @@ function ComparacoesMensagem({
                 />
               </>
             )}
-
           </div>
 
           {comparacao.duracoesDiferentes && (
@@ -1017,16 +845,13 @@ function ComparacoesMensagem({
               <Info size={15} />
 
               <span>
-                Os períodos possuem durações
-                diferentes. Considere também
-                as médias diárias.
+                Os períodos possuem durações diferentes. Considere também as
+                médias diárias.
               </span>
             </div>
           )}
-
         </div>
       ))}
-
     </div>
   );
 }
@@ -1044,10 +869,7 @@ export default function AssistenteIA() {
   // evitando compartilhar mensagens entre contas.
 
   return (
-    <ChatHopeIA
-      key={`${usuario.tipo}-${usuario.token}`}
-      usuario={usuario}
-    />
+    <ChatHopeIA key={`${usuario.tipo}-${usuario.token}`} usuario={usuario} />
   );
 }
 
@@ -1056,29 +878,21 @@ export default function AssistenteIA() {
 // ==========================================
 
 function ChatHopeIA({ usuario }) {
-  const barbeiro =
-    usuario.tipo === 2;
+  const barbeiro = usuario.tipo === 2;
 
-  const sugestoes = barbeiro
-    ? sugestoesBarbeiro
-    : sugestoesAdministrador;
+  const sugestoes = barbeiro ? sugestoesBarbeiro : sugestoesAdministrador;
 
-  const [aberto, setAberto] =
-    useState(false);
+  const [aberto, setAberto] = useState(false);
 
-  const [mensagens, setMensagens] =
-    useState(() => [
-      criarMensagemInicial(usuario),
-    ]);
+  const [mensagens, setMensagens] = useState(() => [
+    criarMensagemInicial(usuario),
+  ]);
 
-  const [pergunta, setPergunta] =
-    useState("");
+  const [pergunta, setPergunta] = useState("");
 
-  const [carregando, setCarregando] =
-    useState(false);
+  const [carregando, setCarregando] = useState(false);
 
-  const [memoriaUtilizada, setMemoriaUtilizada] =
-    useState(0);
+  const [memoriaUtilizada, setMemoriaUtilizada] = useState(0);
 
   const finalChatRef = useRef(null);
 
@@ -1097,15 +911,11 @@ function ChatHopeIA({ usuario }) {
   useEffect(() => {
     if (!aberto) return;
 
-    const areaMensagens =
-      finalChatRef.current?.parentElement;
+    const areaMensagens = finalChatRef.current?.parentElement;
 
     if (!areaMensagens) return;
 
-    if (
-      mensagens.length === 1 &&
-      !carregando
-    ) {
+    if (mensagens.length === 1 && !carregando) {
       areaMensagens.scrollTop = 0;
       return;
     }
@@ -1114,7 +924,6 @@ function ChatHopeIA({ usuario }) {
       top: areaMensagens.scrollHeight,
       behavior: "smooth",
     });
-
   }, [mensagens, carregando, aberto]);
 
   // ========================================
@@ -1153,9 +962,7 @@ function ChatHopeIA({ usuario }) {
     const atual = obterUsuarioLogado();
 
     return (
-      atual &&
-      atual.token === usuario.token &&
-      atual.tipo === usuario.tipo
+      atual && atual.token === usuario.token && atual.tipo === usuario.tipo
     );
   }
 
@@ -1168,9 +975,7 @@ function ChatHopeIA({ usuario }) {
 
     historicoRef.current = [];
 
-    setMensagens([
-      criarMensagemInicial(usuario),
-    ]);
+    setMensagens([criarMensagemInicial(usuario)]);
 
     setPergunta("");
 
@@ -1194,12 +999,9 @@ function ChatHopeIA({ usuario }) {
       return;
     }
 
-    const historico = prepararHistorico(
-      historicoRef.current
-    );
+    const historico = prepararHistorico(historicoRef.current);
 
-    const controller =
-      new AbortController();
+    const controller = new AbortController();
 
     requisicaoRef.current = controller;
 
@@ -1215,10 +1017,7 @@ function ChatHopeIA({ usuario }) {
       texto: perguntaFinal,
     };
 
-    setMensagens((anteriores) => [
-      ...anteriores,
-      mensagemUsuario,
-    ]);
+    setMensagens((anteriores) => [...anteriores, mensagemUsuario]);
 
     setPergunta("");
 
@@ -1229,59 +1028,49 @@ function ChatHopeIA({ usuario }) {
       // COMUNICAÇÃO COM A API
       // ====================================
 
-      const resposta = await fetch(
-        `${API_URL}${usuario.rota}`,
-        {
-          method: "POST",
+      const resposta = await fetch(`${API_URL}${usuario.rota}`, {
+        method: "POST",
 
-          headers: {
-            "Content-Type": "application/json",
+        headers: {
+          "Content-Type": "application/json",
 
-            Authorization:
-              `Bearer ${usuario.token}`,
-          },
+          Authorization: `Bearer ${usuario.token}`,
+        },
 
-          body: JSON.stringify({
-            pergunta: perguntaFinal,
+        body: JSON.stringify({
+          pergunta: perguntaFinal,
 
-            historico,
-          }),
+          historico,
+        }),
 
-          signal: controller.signal,
-        }
-      );
+        signal: controller.signal,
+      });
 
       // ====================================
       // TRATAMENTO DE ERROS
       // ====================================
 
       if (resposta.status === 401) {
-        throw new Error(
-          "Sua sessão expirou. Faça login novamente."
-        );
+        throw new Error("Sua sessão expirou. Faça login novamente.");
       }
 
       if (resposta.status === 403) {
         throw new Error(
-          "Você não possui permissão para utilizar este assistente."
+          "Você não possui permissão para utilizar este assistente.",
         );
       }
 
       if (resposta.status === 429) {
         throw new Error(
-          "Limite de utilização atingido. Tente novamente mais tarde."
+          "Limite de utilização atingido. Tente novamente mais tarde.",
         );
       }
 
       if (resposta.status === 503) {
-        throw new Error(
-          "A Hope IA está temporariamente indisponível."
-        );
+        throw new Error("A Hope IA está temporariamente indisponível.");
       }
 
-      const dados = await resposta
-        .json()
-        .catch(() => null);
+      const dados = await resposta.json().catch(() => null);
 
       if (
         !resposta.ok ||
@@ -1290,8 +1079,7 @@ function ChatHopeIA({ usuario }) {
         !dados.resposta.trim()
       ) {
         throw new Error(
-          dados?.mensagem ||
-          "Não foi possível obter uma resposta."
+          dados?.mensagem || "Não foi possível obter uma resposta.",
         );
       }
 
@@ -1299,43 +1087,29 @@ function ChatHopeIA({ usuario }) {
       // PROTEGER TROCA DE USUÁRIO
       // ====================================
 
-      if (
-        !montadoRef.current ||
-        !sessaoValida()
-      ) {
+      if (!montadoRef.current || !sessaoValida()) {
         return;
       }
 
-      if (
-        dados.perfil &&
-        dados.perfil !== usuario.perfil
-      ) {
-        throw new Error(
-          "A resposta não corresponde ao seu perfil."
-        );
+      if (dados.perfil && dados.perfil !== usuario.perfil) {
+        throw new Error("A resposta não corresponde ao seu perfil.");
       }
 
       // ====================================
       // ORGANIZAR DADOS DA RESPOSTA
       // ====================================
 
-      const periodos = Array.isArray(
-        dados.periodos
-      )
+      const periodos = Array.isArray(dados.periodos)
         ? dados.periodos
         : dados.periodo
           ? [dados.periodo]
           : [];
 
-      const comparacoes = Array.isArray(
-        dados.comparacoes
-      )
+      const comparacoes = Array.isArray(dados.comparacoes)
         ? dados.comparacoes
         : [];
 
-      const desempenhos = Array.isArray(
-        dados.desempenhos
-      )
+      const desempenhos = Array.isArray(dados.desempenhos)
         ? dados.desempenhos
         : [];
 
@@ -1350,8 +1124,7 @@ function ChatHopeIA({ usuario }) {
 
         perguntaOriginal: perguntaFinal,
 
-        tipoAnalise:
-          dados.tipo || "consulta",
+        tipoAnalise: dados.tipo || "consulta",
 
         periodo: dados.periodo,
 
@@ -1359,24 +1132,14 @@ function ChatHopeIA({ usuario }) {
 
         comparacoes,
 
-        indicadores:
-          barbeiro
-            ? dados.indicadores || null
-            : null,
+        indicadores: barbeiro ? dados.indicadores || null : null,
 
-        desempenhos:
-          barbeiro
-            ? desempenhos
-            : [],
+        desempenhos: barbeiro ? desempenhos : [],
 
-        agenda:
-          barbeiro
-            ? dados.agenda || null
-            : null,
+        agenda: barbeiro ? dados.agenda || null : null,
 
         horariosLivres:
-          barbeiro &&
-            Array.isArray(dados.horariosLivres)
+          barbeiro && Array.isArray(dados.horariosLivres)
             ? dados.horariosLivres
             : [],
 
@@ -1387,22 +1150,18 @@ function ChatHopeIA({ usuario }) {
       // ATUALIZAR MEMÓRIA
       // ====================================
 
-      setMemoriaUtilizada(
-        Number(
-          dados.memoria?.mensagensUtilizadas
-        ) || 0
-      );
+      setMemoriaUtilizada(Number(dados.memoria?.mensagensUtilizadas) || 0);
 
       const contextoPeriodos =
         periodos.length > 0
           ? "\n\nPeríodos consultados: " +
-          periodos
-            .map(
-              (periodo) =>
-                `${periodo.nome || "Período"}: ` +
-                `${periodo.inicio} até ${periodo.fim}`
-            )
-            .join("; ")
+            periodos
+              .map(
+                (periodo) =>
+                  `${periodo.nome || "Período"}: ` +
+                  `${periodo.inicio} até ${periodo.fim}`,
+              )
+              .join("; ")
           : "";
 
       historicoRef.current = [
@@ -1415,9 +1174,7 @@ function ChatHopeIA({ usuario }) {
 
           tipo: "ia",
 
-          texto:
-            mensagemIA.texto +
-            contextoPeriodos,
+          texto: mensagemIA.texto + contextoPeriodos,
         },
       ].slice(-LIMITE_HISTORICO);
 
@@ -1425,25 +1182,16 @@ function ChatHopeIA({ usuario }) {
       // ADICIONAR RESPOSTA
       // ====================================
 
-      setMensagens((anteriores) => [
-        ...anteriores,
-
-        mensagemIA,
-      ]);
-
+      setMensagens((anteriores) => [...anteriores, mensagemIA]);
     } catch (erro) {
-      if (
-        !montadoRef.current ||
-        !sessaoValida()
-      ) {
+      if (!montadoRef.current || !sessaoValida()) {
         return;
       }
 
       const mensagemErro =
         erro.name === "AbortError"
           ? "A solicitação demorou demais. Tente novamente."
-          : erro.message ||
-          "Não consegui responder neste momento.";
+          : erro.message || "Não consegui responder neste momento.";
 
       setMensagens((anteriores) => [
         ...anteriores,
@@ -1456,13 +1204,10 @@ function ChatHopeIA({ usuario }) {
           texto: mensagemErro,
         },
       ]);
-
     } finally {
       clearTimeout(timeout);
 
-      if (
-        requisicaoRef.current === controller
-      ) {
+      if (requisicaoRef.current === controller) {
         requisicaoRef.current = null;
       }
 
@@ -1484,11 +1229,7 @@ function ChatHopeIA({ usuario }) {
     <div
       className={
         "hope-ia-container " +
-        (
-          barbeiro
-            ? "hope-ia-perfil-barbeiro"
-            : "hope-ia-perfil-administrador"
-        )
+        (barbeiro ? "hope-ia-perfil-barbeiro" : "hope-ia-perfil-administrador")
       }
     >
       {aberto && (
@@ -1496,13 +1237,10 @@ function ChatHopeIA({ usuario }) {
           className="hope-ia-chat"
           aria-label="Assistente inteligente Hope IA"
         >
-
           {/* CABEÇALHO */}
 
           <header className="hope-ia-header">
-
             <div className="hope-ia-identidade">
-
               <div className="hope-ia-logo">
                 <Bot size={28} />
               </div>
@@ -1532,11 +1270,9 @@ function ChatHopeIA({ usuario }) {
                       : "Assistente de gestão"}
                 </div>
               </div>
-
             </div>
 
             <div className="hope-ia-acoes">
-
               <button
                 type="button"
                 title="Limpar conversa e memória"
@@ -1564,24 +1300,16 @@ function ChatHopeIA({ usuario }) {
               >
                 <X size={20} />
               </button>
-
             </div>
-
           </header>
 
           {/* MENSAGENS */}
 
-          <div
-            className="hope-ia-mensagens"
-            role="log"
-            aria-live="polite"
-          >
+          <div className="hope-ia-mensagens" role="log" aria-live="polite">
             {mensagens.map((mensagem) => {
-              const possuiIndicadores =
-                Boolean(mensagem.indicadores);
+              const possuiIndicadores = Boolean(mensagem.indicadores);
 
-              const possuiComparacoes =
-                Boolean(mensagem.comparacoes?.length);
+              const possuiComparacoes = Boolean(mensagem.comparacoes?.length);
 
               return (
                 <div
@@ -1589,15 +1317,11 @@ function ChatHopeIA({ usuario }) {
                   className={
                     "hope-ia-mensagem " +
                     `hope-ia-mensagem-${mensagem.tipo} ` +
-                    (
-                      possuiIndicadores ||
-                        possuiComparacoes
-                        ? "hope-ia-mensagem-analise"
-                        : ""
-                    )
+                    (possuiIndicadores || possuiComparacoes
+                      ? "hope-ia-mensagem-analise"
+                      : "")
                   }
                 >
-
                   <div className="hope-ia-avatar">
                     {mensagem.tipo === "usuario" ? (
                       <UserRound size={17} />
@@ -1607,56 +1331,40 @@ function ChatHopeIA({ usuario }) {
                   </div>
 
                   <div className="hope-ia-balao">
-
                     {mensagem.tipo === "ia" ? (
                       <>
-
                         <PeriodosConsultados
-                          periodos={
-                            mensagem.periodos || []
-                          }
+                          periodos={mensagem.periodos || []}
                         />
 
                         {barbeiro && (
                           <>
-
                             <AgendaBarbeiro
                               agenda={mensagem.agenda}
-                              pergunta={
-                                mensagem.perguntaOriginal
-                              }
+                              pergunta={mensagem.perguntaOriginal}
                             />
 
                             <IndicadoresBarbeiro
-                              indicadores={
-                                mensagem.indicadores
-                              }
+                              indicadores={mensagem.indicadores}
                             />
 
                             <ServicosMaisProcurados
-                              desempenhos={
-                                mensagem.desempenhos || []
-                              }
+                              desempenhos={mensagem.desempenhos || []}
                             />
-
                           </>
                         )}
 
                         <ComparacoesMensagem
-                          comparacoes={
-                            mensagem.comparacoes || []
-                          }
+                          comparacoes={mensagem.comparacoes || []}
                           perfil={usuario.perfil}
                         />
 
-                        {(possuiIndicadores ||
-                          possuiComparacoes) && (
-                            <div className="hope-ia-analise-titulo">
-                              <Sparkles size={15} />
-
-                              Análise da Hope IA
-                            </div>
-                          )}
+                        {(possuiIndicadores || possuiComparacoes) && (
+                          <div className="hope-ia-analise-titulo">
+                            <Sparkles size={15} />
+                            Análise da Hope IA
+                          </div>
+                        )}
 
                         <ReactMarkdown
                           skipHtml
@@ -1665,87 +1373,67 @@ function ChatHopeIA({ usuario }) {
                         >
                           {mensagem.texto}
                         </ReactMarkdown>
-
                       </>
                     ) : (
                       <p>{mensagem.texto}</p>
                     )}
-
                   </div>
-
                 </div>
               );
             })}
 
             {/* SUGESTÕES */}
 
-            {mensagens.length === 1 &&
-              !carregando && (
-                <div className="hope-ia-sugestoes">
-
-                  <div className="hope-ia-sugestoes-titulo">
-                    <Sparkles size={16} />
-
-                    Sugestões para você
-                  </div>
-
-                  {sugestoes.map(
-                    ({ titulo, pergunta, Icone }) => (
-                      <button
-                        key={titulo}
-                        type="button"
-                        className="hope-ia-sugestao"
-                        onClick={() =>
-                          enviarPergunta(pergunta)
-                        }
-                      >
-                        <Icone size={19} />
-
-                        <span>{titulo}</span>
-
-                        <ChevronRight size={16} />
-                      </button>
-                    )
-                  )}
-
+            {mensagens.length === 1 && !carregando && (
+              <div className="hope-ia-sugestoes">
+                <div className="hope-ia-sugestoes-titulo">
+                  <Sparkles size={16} />
+                  Sugestões para você
                 </div>
-              )}
+
+                {sugestoes.map(({ titulo, pergunta, Icone }) => (
+                  <button
+                    key={titulo}
+                    type="button"
+                    className="hope-ia-sugestao"
+                    onClick={() => enviarPergunta(pergunta)}
+                  >
+                    <Icone size={19} />
+
+                    <span>{titulo}</span>
+
+                    <ChevronRight size={16} />
+                  </button>
+                ))}
+              </div>
+            )}
 
             {/* CARREGAMENTO */}
 
             {carregando && (
               <div className="hope-ia-carregamento">
-
                 <div className="hope-ia-avatar">
                   <Bot size={19} />
                 </div>
 
                 <div className="hope-ia-pensando">
-
-                  <LoaderCircle
-                    size={17}
-                    className="hope-ia-spinner"
-                  />
+                  <LoaderCircle size={17} className="hope-ia-spinner" />
 
                   <span>
                     {barbeiro
                       ? "Analisando sua agenda e desempenho..."
                       : "Analisando os dados da barbearia..."}
                   </span>
-
                 </div>
-
               </div>
             )}
 
             <div ref={finalChatRef} />
-
           </div>
 
           {/* CAMPO DE PERGUNTA */}
 
           <footer className="hope-ia-footer">
-
             <form
               className="hope-ia-form"
               onSubmit={(evento) => {
@@ -1754,7 +1442,6 @@ function ChatHopeIA({ usuario }) {
                 enviarPergunta(pergunta);
               }}
             >
-
               <textarea
                 ref={inputRef}
                 value={pergunta}
@@ -1763,9 +1450,7 @@ function ChatHopeIA({ usuario }) {
                 placeholder="Pergunte à Hope IA..."
                 aria-label="Sua pergunta"
                 disabled={carregando}
-                onChange={(evento) =>
-                  setPergunta(evento.target.value)
-                }
+                onChange={(evento) => setPergunta(evento.target.value)}
                 onKeyDown={(evento) => {
                   if (
                     evento.key === "Enter" &&
@@ -1783,36 +1468,24 @@ function ChatHopeIA({ usuario }) {
                 type="submit"
                 className="hope-ia-enviar"
                 aria-label="Enviar pergunta"
-                disabled={
-                  carregando ||
-                  !pergunta.trim()
-                }
+                disabled={carregando || !pergunta.trim()}
               >
                 {carregando ? (
-                  <LoaderCircle
-                    size={20}
-                    className="hope-ia-spinner"
-                  />
+                  <LoaderCircle size={20} className="hope-ia-spinner" />
                 ) : (
                   <Send size={20} />
                 )}
               </button>
-
             </form>
 
             <div className="hope-ia-aviso">
-
               <Sparkles size={12} />
 
               <span>
-                Hope IA pode cometer erros.
-                Confira informações importantes.
+                Hope IA pode cometer erros. Confira informações importantes.
               </span>
-
             </div>
-
           </footer>
-
         </section>
       )}
 
@@ -1820,20 +1493,13 @@ function ChatHopeIA({ usuario }) {
 
       <button
         type="button"
-        className={
-          "hope-ia-flutuante " +
-          (aberto ? "hope-ia-ativo" : "")
-        }
+        className={"hope-ia-flutuante " + (aberto ? "hope-ia-ativo" : "")}
         onClick={() => {
           if (sessaoValida()) {
             setAberto((anterior) => !anterior);
           }
         }}
-        aria-label={
-          aberto
-            ? "Minimizar Hope IA"
-            : "Abrir Hope IA"
-        }
+        aria-label={aberto ? "Minimizar Hope IA" : "Abrir Hope IA"}
         aria-expanded={aberto}
         title="Hope IA"
       >
@@ -1849,7 +1515,6 @@ function ChatHopeIA({ usuario }) {
           </>
         )}
       </button>
-
     </div>
   );
 }

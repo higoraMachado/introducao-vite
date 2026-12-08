@@ -95,7 +95,7 @@ function App() {
         caseSensitive: false,
       },
       location.pathname,
-    ),
+    )
   );
 
   return (
@@ -368,6 +368,8 @@ function App() {
           }
         />
       </Routes>
+      
+      
 
       {/* =========================================
           HOPE IA - ASSISTENTE INTELIGENTE
@@ -377,5 +379,6 @@ function App() {
     </>
   );
 }
+
 
 export default App;
