@@ -1,9 +1,16 @@
-import { useState, useEffect, useRef, useCallback } from "react";
+import {
+  useState,
+  useEffect,
+  useRef,
+  useCallback
+} from "react";
+
 import "./SinoNotificacoes.css";
 
-const API_URL =
+const API_URL = (
   import.meta.env.VITE_API_URL ||
-  "http://localhost:3333";
+  "http://localhost:3333"
+).replace(/\/$/, "");
 
 const INTERVALO_ATUALIZACAO = 15000;
 
@@ -12,9 +19,7 @@ const INTERVALO_ATUALIZACAO = 15000;
 // =====================================================
 
 function Icone({ nome, tamanho = 22 }) {
-
   const caminhos = {
-
     sino: (
       <>
         <path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9" />
@@ -83,11 +88,9 @@ function Icone({ nome, tamanho = 22 }) {
         <path d="m12 16 2 2 8-9" />
       </>
     )
-
   };
 
   return (
-
     <svg
       width={tamanho}
       height={tamanho}
@@ -99,20 +102,16 @@ function Icone({ nome, tamanho = 22 }) {
       strokeLinejoin="round"
       aria-hidden="true"
     >
-
       {caminhos[nome] || caminhos.sino}
-
     </svg>
-
   );
 }
 
 // =====================================================
-// CONFIGURACAO VISUAL DOS EVENTOS
+// TIPOS DE NOTIFICACOES
 // =====================================================
 
 const TIPOS = {
-
   novo_agendamento: {
     icone: "calendario",
     classe: "dourado"
@@ -147,15 +146,13 @@ const TIPOS = {
     icone: "concluido",
     classe: "verde"
   }
-
 };
 
 // =====================================================
-// FORMATAR TEMPO DA NOTIFICACAO
+// FORMATAR TEMPO
 // =====================================================
 
 function formatarTempo(valor) {
-
   if (!valor) return "";
 
   const data = new Date(valor);
@@ -182,7 +179,7 @@ function formatarTempo(valor) {
   );
 
   if (minutos < 1) {
-    return "Agora";
+    return "Agora mesmo";
   }
 
   if (minutos < 60) {
@@ -202,7 +199,6 @@ function formatarTempo(valor) {
   }
 
   return data.toLocaleDateString("pt-BR");
-
 }
 
 // =====================================================
@@ -214,55 +210,50 @@ async function requisicao(
   metodo = "GET",
   signal
 ) {
-
   const token = localStorage.getItem("token");
 
   if (!token) {
-    throw new Error("Usuário não autenticado.");
+    throw new Error(
+      "Usuário não autenticado."
+    );
   }
 
   const resposta = await fetch(
-    `${API_URL.replace(/\/$/, "")}${caminho}`,
+    `${API_URL}${caminho}`,
     {
-
       method: metodo,
 
       signal,
 
       headers: {
-
         Authorization: `Bearer ${token}`,
-
         "Content-Type": "application/json"
-
       }
-
     }
   );
 
   const resultado = await resposta
     .json()
-    .catch(() => ({}));
+    .catch(() => null);
 
   if (
     !resposta.ok ||
-    resultado.sucesso === false
+    resultado?.sucesso === false
   ) {
-
     throw new Error(
-
-      resultado.mensagem ||
-
-      resultado.message ||
-
-      "Não foi possível acessar as notificações."
-
+      resultado?.mensagem ||
+      resultado?.message ||
+      `Erro ao acessar notificações (HTTP ${resposta.status}).`
     );
-
   }
 
-  return resultado.dados;
+  if (!resultado) {
+    throw new Error(
+      "Resposta inválida da API."
+    );
+  }
 
+  return resultado.dados ?? resultado;
 }
 
 // =====================================================
@@ -270,8 +261,8 @@ async function requisicao(
 // =====================================================
 
 export default function SinoNotificacoes() {
-
-  const [aberto, setAberto] = useState(false);
+  const [aberto, setAberto] =
+    useState(false);
 
   const [notificacoes, setNotificacoes] =
     useState([]);
@@ -282,7 +273,8 @@ export default function SinoNotificacoes() {
   const [carregando, setCarregando] =
     useState(false);
 
-  const [erro, setErro] = useState("");
+  const [erro, setErro] =
+    useState("");
 
   const [filtro, setFiltro] =
     useState("todas");
@@ -308,48 +300,49 @@ export default function SinoNotificacoes() {
   // ATUALIZAR CONTADOR
   // ===================================================
 
-  const atualizarContador = useCallback(async () => {
+  const atualizarContador = useCallback(
+    async () => {
+      contadorRequestRef.current?.abort();
 
-    contadorRequestRef.current?.abort();
+      const controller =
+        new AbortController();
 
-    const controller = new AbortController();
+      contadorRequestRef.current =
+        controller;
 
-    contadorRequestRef.current = controller;
-
-    try {
-
-      const dados = await requisicao(
-
-        "/notificacoes/nao-lidas",
-
-        "GET",
-
-        controller.signal
-
-      );
-
-      if (!controller.signal.aborted) {
-
-        setNaoLidas(
-          Number(dados?.nao_lidas) || 0
+      try {
+        const dados = await requisicao(
+          "/notificacoes/nao-lidas",
+          "GET",
+          controller.signal
         );
 
+        if (!controller.signal.aborted) {
+          const quantidade = Number(
+            dados?.nao_lidas ??
+            dados?.total ??
+            dados ??
+            0
+          );
+
+          setNaoLidas(
+            Number.isFinite(quantidade)
+              ? Math.max(0, quantidade)
+              : 0
+          );
+        }
+
+      } catch (error) {
+        if (error.name !== "AbortError") {
+          console.error(
+            "[NOTIFICACOES] Erro no contador:",
+            error.message
+          );
+        }
       }
-
-    } catch (error) {
-
-      if (error.name !== "AbortError") {
-
-        console.error(
-          "Erro no contador de notificações:",
-          error.message
-        );
-
-      }
-
-    }
-
-  }, []);
+    },
+    []
+  );
 
   // ===================================================
   // CARREGAR NOTIFICACOES
@@ -357,60 +350,55 @@ export default function SinoNotificacoes() {
 
   const carregarNotificacoes = useCallback(
     async (mostrarCarregamento = true) => {
-
       listaRequestRef.current?.abort();
 
-      const controller = new AbortController();
+      const controller =
+        new AbortController();
 
-      listaRequestRef.current = controller;
+      listaRequestRef.current =
+        controller;
 
       if (mostrarCarregamento) {
-
         setCarregando(true);
-
       }
 
       setErro("");
 
       try {
-
-        const parametros = new URLSearchParams({
-
-          pagina: String(pagina),
-
-          limite: "10"
-
-        });
+        const parametros =
+          new URLSearchParams({
+            pagina: String(pagina),
+            limite: "10"
+          });
 
         if (filtro === "nao_lidas") {
-
-          parametros.set("nao_lidas", "true");
-
+          parametros.set(
+            "nao_lidas",
+            "true"
+          );
         }
 
         const dados = await requisicao(
-
           `/notificacoes?${parametros}`,
-
           "GET",
-
           controller.signal
-
         );
 
         if (controller.signal.aborted) {
           return;
         }
 
-        setNotificacoes(
+        const lista = Array.isArray(dados)
+          ? dados
+          : dados?.notificacoes;
 
-          Array.isArray(dados?.notificacoes)
+        if (!Array.isArray(lista)) {
+          throw new Error(
+            "Formato de notificações inválido."
+          );
+        }
 
-            ? dados.notificacoes
-
-            : []
-
-        );
+        setNotificacoes(lista);
 
         const paginas = Math.max(
           1,
@@ -420,89 +408,69 @@ export default function SinoNotificacoes() {
         setTotalPaginas(paginas);
 
         if (pagina > paginas) {
-
           setPagina(paginas);
-
         }
 
         if (dados?.nao_lidas !== undefined) {
-
           setNaoLidas(
             Number(dados.nao_lidas) || 0
           );
-
         }
 
       } catch (error) {
-
-        if (error.name !== "AbortError") {
-
+        if (
+          error.name !== "AbortError" &&
+          !controller.signal.aborted
+        ) {
           setErro(error.message);
 
+          console.error(
+            "[NOTIFICACOES] Erro na listagem:",
+            error.message
+          );
         }
 
       } finally {
-
         if (!controller.signal.aborted) {
-
           setCarregando(false);
-
         }
-
       }
-
     },
     [pagina, filtro]
   );
 
   // ===================================================
-  // ATUALIZACAO AUTOMATICA DO CONTADOR
+  // ATUALIZAR CONTADOR AUTOMATICAMENTE
   // ===================================================
 
   useEffect(() => {
-
     atualizarContador();
 
     const intervalo = setInterval(
-
       atualizarContador,
-
       INTERVALO_ATUALIZACAO
-
     );
 
     function aoVoltarParaPagina() {
-
       if (!document.hidden) {
-
         atualizarContador();
-
       }
-
     }
 
     document.addEventListener(
-
       "visibilitychange",
-
       aoVoltarParaPagina
-
     );
 
     return () => {
-
       clearInterval(intervalo);
 
       contadorRequestRef.current?.abort();
 
       document.removeEventListener(
-
         "visibilitychange",
-
         aoVoltarParaPagina
-
       );
-
     };
 
   }, [atualizarContador]);
@@ -512,65 +480,46 @@ export default function SinoNotificacoes() {
   // ===================================================
 
   useEffect(() => {
-
     if (!aberto) return;
 
     carregarNotificacoes();
 
-    const intervalo = setInterval(
-
-      () => carregarNotificacoes(false),
-
-      INTERVALO_ATUALIZACAO
-
-    );
+    const intervalo = setInterval(() => {
+      carregarNotificacoes(false);
+    }, INTERVALO_ATUALIZACAO);
 
     return () => {
-
       clearInterval(intervalo);
 
       listaRequestRef.current?.abort();
-
     };
 
   }, [aberto, carregarNotificacoes]);
 
   // ===================================================
-  // FECHAR AO CLICAR FORA OU PRESSIONAR ESC
+  // FECHAR AO CLICAR FORA
   // ===================================================
 
   useEffect(() => {
-
     if (!aberto) return;
 
-    function clicarFora(evento) {
-
+    function clicarFora(event) {
       if (
-
         containerRef.current &&
-
         !containerRef.current.contains(
-          evento.target
+          event.target
         )
-
       ) {
-
         setAberto(false);
-
       }
-
     }
 
-    function pressionarTecla(evento) {
-
-      if (evento.key === "Escape") {
-
+    function pressionarTecla(event) {
+      if (event.key === "Escape") {
         setAberto(false);
 
         botaoRef.current?.focus();
-
       }
-
     }
 
     document.addEventListener(
@@ -584,7 +533,6 @@ export default function SinoNotificacoes() {
     );
 
     return () => {
-
       document.removeEventListener(
         "pointerdown",
         clicarFora
@@ -594,7 +542,6 @@ export default function SinoNotificacoes() {
         "keydown",
         pressionarTecla
       );
-
     };
 
   }, [aberto]);
@@ -604,7 +551,6 @@ export default function SinoNotificacoes() {
   // ===================================================
 
   async function marcarComoLida(notificacao) {
-
     if (
       Number(notificacao.notificacao_lida) === 1 ||
       processando
@@ -617,13 +563,9 @@ export default function SinoNotificacoes() {
     setErro("");
 
     try {
-
       await requisicao(
-
         `/notificacoes/${notificacao.notificacao_id}/lida`,
-
         "PATCH"
-
       );
 
       await carregarNotificacoes(false);
@@ -631,15 +573,11 @@ export default function SinoNotificacoes() {
       await atualizarContador();
 
     } catch (error) {
-
       setErro(error.message);
 
     } finally {
-
       setProcessando(false);
-
     }
-
   }
 
   // ===================================================
@@ -647,7 +585,6 @@ export default function SinoNotificacoes() {
   // ===================================================
 
   async function marcarTodasComoLidas() {
-
     if (processando || naoLidas === 0) {
       return;
     }
@@ -657,13 +594,9 @@ export default function SinoNotificacoes() {
     setErro("");
 
     try {
-
       await requisicao(
-
-        "/notificacoes/ler-todas",
-
+        "/notificacoes/marcar-todas-lidas",
         "PATCH"
-
       );
 
       await carregarNotificacoes(false);
@@ -671,15 +604,11 @@ export default function SinoNotificacoes() {
       await atualizarContador();
 
     } catch (error) {
-
       setErro(error.message);
 
     } finally {
-
       setProcessando(false);
-
     }
-
   }
 
   // ===================================================
@@ -687,11 +616,9 @@ export default function SinoNotificacoes() {
   // ===================================================
 
   function alterarFiltro(novoFiltro) {
-
     setPagina(1);
 
     setFiltro(novoFiltro);
-
   }
 
   // ===================================================
@@ -699,7 +626,6 @@ export default function SinoNotificacoes() {
   // ===================================================
 
   return (
-
     <div
       className="hope-notificacoes"
       ref={containerRef}
@@ -708,375 +634,286 @@ export default function SinoNotificacoes() {
       {/* BOTAO DO SINO */}
 
       <button
-
         ref={botaoRef}
-
         type="button"
-
         className={
-          `hope-notificacoes-botao ${
-            aberto ? "ativo" : ""
+          `hope-notificacoes-botao ${aberto ? "ativo" : ""
           }`
         }
-
-        onClick={() => setAberto(!aberto)}
-
+        onClick={() =>
+          setAberto(valor => !valor)
+        }
         aria-label={
           `Notificações: ${naoLidas} não lidas`
         }
-
         aria-expanded={aberto}
-
         title="Notificações"
-
       >
-
-        <Icone nome="sino" tamanho={25} />
+        <Icone
+          nome="sino"
+          tamanho={25}
+        />
 
         {naoLidas > 0 && (
-
           <span className="hope-notificacoes-contador">
-
             {naoLidas > 99 ? "99+" : naoLidas}
-
           </span>
-
         )}
-
       </button>
 
       {/* PAINEL DE NOTIFICACOES */}
 
       {aberto && (
-
         <section
           className="hope-notificacoes-painel"
           aria-label="Central de notificações"
         >
 
+          {/* CABECALHO */}
+
           <div className="hope-notificacoes-cabecalho">
-
             <div>
-
               <h3>Notificações</h3>
 
               <p>
-
                 {naoLidas === 0
-
                   ? "Você está em dia!"
-
                   : `${naoLidas} não lida(s)`
-
                 }
-
               </p>
-
             </div>
 
             <button
-
               type="button"
-
               className="hope-notificacoes-fechar"
-
               onClick={() => {
-
                 setAberto(false);
 
                 botaoRef.current?.focus();
-
               }}
-
               aria-label="Fechar notificações"
-
             >
-
               <Icone nome="fechar" />
-
             </button>
-
           </div>
 
           {/* ACOES */}
 
           <div className="hope-notificacoes-acoes">
-
             <button
-
               type="button"
-
               className="hope-notificacoes-ler-todas"
-
               disabled={
-                naoLidas === 0 || processando
+                naoLidas === 0 ||
+                processando
               }
-
               onClick={marcarTodasComoLidas}
-
             >
-
               <Icone
                 nome="concluido"
                 tamanho={17}
               />
 
               Marcar todas como lidas
-
             </button>
 
             <button
-
               type="button"
-
               className="hope-notificacoes-atualizar"
-
               onClick={() => {
-
                 carregarNotificacoes();
 
                 atualizarContador();
-
               }}
-
               title="Atualizar notificações"
-
               aria-label="Atualizar notificações"
-
             >
-
               <Icone
                 nome="atualizar"
                 tamanho={19}
               />
-
             </button>
-
           </div>
 
           {/* FILTROS */}
 
           <div className="hope-notificacoes-filtros">
-
             <button
-
               type="button"
-
               className={
-                filtro === "todas" ? "selecionado" : ""
+                filtro === "todas"
+                  ? "selecionado"
+                  : ""
               }
-
-              onClick={() => alterarFiltro("todas")}
-
+              onClick={() =>
+                alterarFiltro("todas")
+              }
             >
-
               Todas
-
             </button>
 
             <button
-
               type="button"
-
               className={
                 filtro === "nao_lidas"
                   ? "selecionado"
                   : ""
               }
-
               onClick={() =>
                 alterarFiltro("nao_lidas")
               }
-
             >
-
               Não lidas
 
               {naoLidas > 0 && (
-
                 <span>{naoLidas}</span>
-
               )}
-
             </button>
-
           </div>
 
           {/* MENSAGEM DE ERRO */}
 
           {erro && (
-
             <div
               className="hope-notificacoes-erro"
               role="alert"
             >
-
               {erro}
 
               <button
-
                 type="button"
+                onClick={() => {
+                  carregarNotificacoes();
 
-                onClick={() =>
-                  carregarNotificacoes()
-                }
-
+                  atualizarContador();
+                }}
               >
-
                 Tentar novamente
-
               </button>
-
             </div>
-
           )}
 
-          {/* LISTA */}
+          {/* LISTA DE NOTIFICACOES */}
 
           <div className="hope-notificacoes-lista">
 
             {carregando ? (
-
               <div className="hope-notificacoes-vazio">
-
                 <div className="hope-notificacoes-spinner" />
 
-                <p>Carregando notificações...</p>
+                <p>
+                  Carregando notificações...
+                </p>
+              </div>
 
+            ) : erro && notificacoes.length === 0 ? (
+
+              <div className="hope-notificacoes-vazio">
+                <Icone
+                  nome="cancelado"
+                  tamanho={42}
+                />
+
+                <h4>
+                  Não foi possível carregar
+                </h4>
+
+                <p>
+                  Verifique a conexão com a API.
+                </p>
               </div>
 
             ) : notificacoes.length === 0 ? (
 
               <div className="hope-notificacoes-vazio">
-
-                <Icone nome="sino" tamanho={42} />
+                <Icone
+                  nome="sino"
+                  tamanho={42}
+                />
 
                 <h4>
-
                   {filtro === "nao_lidas"
-
                     ? "Tudo em dia!"
-
                     : "Nenhuma notificação"
-
                   }
-
                 </h4>
 
                 <p>
-
                   {filtro === "nao_lidas"
-
                     ? "Você não possui notificações não lidas."
-
                     : "Seus avisos de agendamentos e pagamentos aparecerão aqui."
-
                   }
-
                 </p>
-
               </div>
 
             ) : (
 
-              notificacoes.map((notificacao) => {
-
+              notificacoes.map(notificacao => {
                 const lida =
-
                   Number(
                     notificacao.notificacao_lida
                   ) === 1;
 
                 const visual =
-
                   TIPOS[
-                    notificacao.notificacao_tipo
+                  notificacao.notificacao_tipo
                   ] || {
-
                     icone: "sino",
-
                     classe: "dourado"
-
                   };
 
                 return (
-
                   <button
-
                     type="button"
-
                     key={notificacao.notificacao_id}
-
                     className={
-                      `hope-notificacoes-item ${
-                        lida ? "lida" : "nao-lida"
+                      `hope-notificacoes-item ${lida ? "lida" : "nao-lida"
                       }`
                     }
-
                     disabled={processando}
-
                     onClick={() =>
                       marcarComoLida(notificacao)
                     }
-
                   >
 
                     <div
-
                       className={
                         `hope-notificacoes-icone ${visual.classe}`
                       }
-
                     >
-
                       <Icone nome={visual.icone} />
-
                     </div>
 
                     <div className="hope-notificacoes-conteudo">
-
                       <h4>
-
                         {notificacao.notificacao_titulo}
-
                       </h4>
 
                       <p>
-
                         {notificacao.notificacao_mensagem}
-
                       </p>
 
                       <span className="hope-notificacoes-tempo">
-
                         <Icone
                           nome="relogio"
                           tamanho={13}
                         />
 
                         {formatarTempo(
-
                           notificacao.notificacao_criada_em
-
                         )}
-
                       </span>
-
                     </div>
 
                     {!lida && (
-
                       <span
                         className="hope-notificacoes-ponto"
                         aria-label="Não lida"
                       />
-
                     )}
 
                   </button>
-
                 );
-
               })
 
             )}
@@ -1086,68 +923,55 @@ export default function SinoNotificacoes() {
           {/* PAGINACAO */}
 
           {totalPaginas > 1 && (
-
             <div className="hope-notificacoes-paginacao">
-
               <button
-
                 type="button"
-
                 disabled={
-                  pagina <= 1 || carregando
+                  pagina <= 1 ||
+                  carregando
                 }
-
                 onClick={() =>
-                  setPagina(pagina - 1)
+                  setPagina(valor =>
+                    Math.max(1, valor - 1)
+                  )
                 }
-
               >
-
                 Anterior
-
               </button>
 
               <span>
-
                 {pagina} de {totalPaginas}
-
               </span>
 
               <button
-
                 type="button"
-
                 disabled={
                   pagina >= totalPaginas ||
                   carregando
                 }
-
                 onClick={() =>
-                  setPagina(pagina + 1)
+                  setPagina(valor =>
+                    Math.min(
+                      totalPaginas,
+                      valor + 1
+                    )
+                  )
                 }
-
               >
-
                 Próxima
-
               </button>
-
             </div>
-
           )}
 
+          {/* RODAPE */}
+
           <div className="hope-notificacoes-rodape">
-
             Barbearia Hope • Central de notificações
-
           </div>
 
         </section>
-
       )}
 
     </div>
-
   );
-
 }
