@@ -1,8 +1,8 @@
-
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import "./Perfil.css";
 import logo from "../../assets/logo_login.png";
+import PreferenciasNotificacoes from "../../components/notificacoes/PreferenciasNotificacoes";
 
 const API = "http://localhost:3333";
 
@@ -878,8 +878,21 @@ function Perfil() {
                 </strong>
               </div>
             </div>
-          </section>
+                   </section>
         </div>
+
+        {/* PREFERENCIAS DE NOTIFICACOES */}
+
+        {(usuario.tipoNumero === 2 ||
+          usuario.tipoNumero === 3) && (
+
+          <PreferenciasNotificacoes
+            key={usuario.id}
+            telefone={usuario.telefone}
+          />
+
+        )}
+
       </div>
 
       {modalSenha && (

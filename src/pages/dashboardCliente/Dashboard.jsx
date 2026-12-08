@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import "./Dashboard.css";
 import logoHope from "../../assets/logo_login.png";
+import SinoNotificacoes from "../../components/notificacoes/SinoNotificacoes";
 
 const API_URL = "http://localhost:3333";
 
@@ -500,34 +501,54 @@ function Dashboard() {
       {/* CABEÇALHO */}
 
       <header className="dashboard-header">
-        <div className="dashboard-logo">
-          <img
-            src={logoHope}
-            alt="Hope Barbearia"
-          />
-        </div>
 
-        <div className="dashboard-title">
-          <h1>Área do Cliente</h1>
+  <div className="dashboard-logo">
+    <img
+      src={logoHope}
+      alt="Hope Barbearia"
+    />
+  </div>
 
-          <p>Bem-vindo à Hope Barbearia</p>
-        </div>
+  <div className="dashboard-title">
 
-        <button
-          className="dashboard-user"
-          onClick={irParaPerfil}
-        >
-          <div className="user-avatar">
-            {nomeUsuario.charAt(0).toUpperCase()}
-          </div>
+    <h1>Área do Cliente</h1>
 
-          <div className="user-info">
-            <strong>{nomeUsuario}</strong>
+    <p>Bem-vindo à Hope Barbearia</p>
 
-            <span>Ver meu perfil</span>
-          </div>
-        </button>
-      </header>
+  </div>
+
+  <div className="hope-cliente-header-acoes">
+
+    {/* SINO DE NOTIFICACOES */}
+
+    <SinoNotificacoes />
+
+    {/* PERFIL DO CLIENTE */}
+
+    <button
+      className="dashboard-user"
+      onClick={irParaPerfil}
+    >
+
+      <div className="user-avatar">
+
+        {nomeUsuario.charAt(0).toUpperCase()}
+
+      </div>
+
+      <div className="user-info">
+
+        <strong>{nomeUsuario}</strong>
+
+        <span>Ver meu perfil</span>
+
+      </div>
+
+    </button>
+
+  </div>
+
+</header>
 
       <section className="dashboard-content">
 

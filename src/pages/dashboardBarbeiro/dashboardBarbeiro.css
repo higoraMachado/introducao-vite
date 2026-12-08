@@ -1238,3 +1238,82 @@
   .barbeiro-dashboard-page .resumo-card > .resumo-list { padding: 8px 16px 16px; }
   .barbeiro-dashboard-page .proximo-valor { justify-self: start; }
 }
+/* =====================================================
+   NOTIFICACOES - DASHBOARD DO BARBEIRO
+===================================================== */
+
+.barbeiro-dashboard-header {
+    overflow: visible;
+    z-index: 100;
+}
+
+.hope-barbeiro-header-acoes {
+    position: relative;
+    z-index: 3;
+
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+
+    gap: 18px;
+
+    flex-shrink: 0;
+}
+
+.hope-barbeiro-header-acoes
+.barbeiro-dashboard-user {
+    position: relative;
+    margin: 0;
+}
+
+.hope-barbeiro-header-acoes
+.hope-notificacoes {
+    flex-shrink: 0;
+}
+
+/* RESPONSIVIDADE */
+
+@media (max-width: 768px) {
+
+    .hope-barbeiro-header-acoes {
+        gap: 12px;
+    }
+
+}
+
+@media (max-width: 600px) {
+
+    .hope-barbeiro-header-acoes {
+        gap: 10px;
+        justify-content: center;
+    }
+
+    .hope-barbeiro-header-acoes
+    .hope-notificacoes-botao {
+        width: 40px;
+        height: 40px;
+    }
+
+}
+/* CORREÇÃO DO PAINEL DE NOTIFICAÇÕES */
+
+.barbeiro-dashboard-header {
+    overflow: visible !important;
+    z-index: 9999 !important;
+}
+
+.hope-barbeiro-header-acoes {
+    position: relative;
+    overflow: visible !important;
+    z-index: 10000;
+}
+
+.hope-notificacoes {
+    position: relative;
+    overflow: visible !important;
+    z-index: 10001;
+}
+
+.hope-notificacoes-painel {
+    z-index: 10002 !important;
+}
