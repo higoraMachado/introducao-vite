@@ -45,6 +45,10 @@ import Despesas from "./pages/Despesas/Despesas";
 // =========================================
 
 const paginasHopeIA = [
+  // ==========================================
+  // PÁGINAS DO ADMINISTRADOR
+  // ==========================================
+
   "/dashboardAdministrador",
   "/PainelAdministracao",
   "/gerenciamentoAgendamentos",
@@ -62,6 +66,18 @@ const paginasHopeIA = [
   "/ControleFinanceiro",
   "/RegistrarPagamentos",
   "/Despesas",
+
+  // ==========================================
+  // PÁGINAS DO BARBEIRO
+  // ==========================================
+
+  "/dashboardBarbeiro",
+  "/meusAgendamentos",
+  "/meusAgendamentosBarbeiro",
+  "/ServicosBarbeiro",
+  "/horariosBarbeiro",
+  "/meusHorarios",
+  "/horariosDisponiveis",
 ];
 
 // =========================================
